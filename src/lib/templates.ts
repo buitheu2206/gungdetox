@@ -1,16 +1,12 @@
 import { escapeHtml as esc, safeMediaUrl } from "./output.ts";
+import { formatPrice } from "./money.ts";
+import { formatDate } from "./local-date.ts";
 
 // Hàm tạo HTML cho các loại thẻ, dùng khi render dữ liệu fetch động từ Supabase
 // phía trình duyệt (Astro component .astro không gọi được từ client-side JS).
 // Markup/class phải khớp với CSS global trong src/styles/cards.css.
 
-// Mã đơn hiển thị cho khách/admin — không phải khoá chính thật (vẫn là uuid `orders.id`),
-// chỉ để dễ đọc/dễ nói qua điện thoại: 6 số cuối SĐT + 6 ký tự đầu của id.
-export function orderCode(phone: string, id: string): string {
-  const phoneSuffix = phone.replace(/\D/g, "").slice(-6);
-  const idPrefix = id.replace(/-/g, "").slice(0, 6).toUpperCase();
-  return `${phoneSuffix}-${idPrefix}`;
-}
+export { orderCode } from "../../supabase/functions/_shared/order-code.ts";
 
 export interface ProductRow {
   slug: string;
@@ -60,10 +56,6 @@ export const tagLabel: Record<string, string> = {
   "song-khoe": "Sống khỏe",
 };
 
-function money(n?: number | null) {
-  return n != null ? `${n.toLocaleString("vi-VN")}đ` : "Đang cập nhật giá";
-}
-
 // Tách nội dung bài viết thành từng đoạn <p>. Bài viết thêm bằng tay qua trang
 // admin đôi khi được dán nguyên caption Facebook — loại này chỉ có 1 dấu xuống
 // dòng giữa các câu, không có dòng trống giữa các đoạn như văn bản thường, nên
@@ -89,7 +81,7 @@ const shareIconSvg =
 // sẽ không mở được trên Facebook (Facebook không bò được localhost), khác với
 // blog/[slug].astro vốn build link share bằng Astro.site lúc build nên luôn
 // đúng domain thật bất kể xem từ đâu.
-const SITE_ORIGIN = "https://gungdetox.com";
+export const SITE_ORIGIN = "https://gungdetox.com";
 
 // Nút chia sẻ nhỏ trên card — mở ShareModal dùng chung toàn site (xem
 // src/components/ShareModal.astro, đặt 1 lần trong BaseLayout) qua event
@@ -118,7 +110,7 @@ export function productCardHtml(p: ProductRow): string {
         ${p.origin_story ? `<p class="origin">${esc(p.origin_story)}</p>` : ""}
         ${p.volume ? `<p class="volume">${esc(p.volume)}</p>` : ""}
         <div class="footer-row">
-          <span class="price">${money(p.price_retail)}</span>
+          <span class="price">${formatPrice(p.price_retail)}</span>
           <div class="footer-actions">
             <a class="cta" href="/dat-hang?product=${encodeURIComponent(p.slug)}">Đặt món này</a>
             ${shareButtonHtml(`/san-pham/${p.slug}`, p.name)}
@@ -135,7 +127,7 @@ export function comboCardHtml(p: ProductRow): string {
       ${p.image_url ? `<div class="media"><img src="${esc(safeMediaUrl(p.image_url))}" alt="${esc(p.name)}" loading="lazy" /></div>` : ""}
       ${p.badge ? `<span class="badge">${esc(badgeLabel[p.badge] ?? p.badge)}</span>` : ""}
       <h3><a href="/san-pham/${encodeURIComponent(p.slug)}">${esc(p.name)}</a></h3>
-      <p class="price">${money(p.price)}</p>
+      <p class="price">${formatPrice(p.price)}</p>
       ${
         p.servings
           ? `<p class="meta">${esc(p.servings)} lần uống${p.delivery_schedule ? ` · giao ${esc(p.delivery_schedule)}` : ""}</p>`
@@ -172,7 +164,7 @@ export function comboVariantGroupCardHtml(name: string, variants: ProductRow[], 
       </div>
       ${badge}
       <h3><a href="/san-pham/${encodeURIComponent(first.slug)}" class="variant-link">${esc(name)}</a></h3>
-      <p class="price variant-price">${money(first.price)}</p>
+      <p class="price variant-price">${formatPrice(first.price)}</p>
       <fieldset class="variant-options">
         <legend>${labels ? "Chọn gói" : "Chọn số chai"}</legend>
         ${variants
@@ -201,7 +193,7 @@ export function setDetoxCardHtml(p: ProductRow, setNumber: number): string {
       ${p.badge ? `<span class="badge">${esc(p.badge === "best-seller" ? "Best Seller" : p.badge)}</span>` : ""}
       <h3><a href="/san-pham/${encodeURIComponent(p.slug)}">${esc(p.name)}</a></h3>
       <p class="goal">${esc(p.set_goal ?? "")}</p>
-      <p class="price">${money(p.price)}<span> / set (7 chai)</span></p>
+      <p class="price">${formatPrice(p.price)}<span> / set (7 chai)</span></p>
       <div class="cta-row">
         <a class="cta" href="/dat-hang?product=${encodeURIComponent(p.slug)}">Chọn set này</a>
         ${shareButtonHtml(`/san-pham/${p.slug}`, p.name)}
@@ -210,10 +202,11 @@ export function setDetoxCardHtml(p: ProductRow, setNumber: number): string {
   `;
 }
 
+// Lists skip `body`: it holds the full article HTML and cards never show it.
+export const BLOG_CARD_COLUMNS = "slug, title, tag, read_time, image_url, video_url, published_at";
+
 export function blogCardHtml(post: PostRow): string {
-  const formattedDate = post.published_at
-    ? new Date(post.published_at).toLocaleDateString("vi-VN")
-    : "";
+  const formattedDate = post.published_at ? formatDate(post.published_at) : "";
   const href = `/blog/${encodeURIComponent(post.slug)}`;
   return `
     <article class="blog-card">

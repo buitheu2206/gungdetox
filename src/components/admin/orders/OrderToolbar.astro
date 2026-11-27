@@ -4,11 +4,11 @@
 
 <div class="toolbar-row">
   <div class="status-filter" id="status-filter">
-    <button data-status="all" class="chip active">Tất cả</button>
-    <button data-status="processing" class="chip">Đang xử lý</button>
-    <button data-status="delivering" class="chip">Đang giao</button>
-    <button data-status="delivered" class="chip">Đã giao</button>
-    <button data-status="cancelled" class="chip">Đã huỷ</button>
+    <button type="button" data-status="all" class="chip active" aria-pressed="true">Tất cả</button>
+    <button type="button" data-status="processing" class="chip" aria-pressed="false">Đang xử lý</button>
+    <button type="button" data-status="delivering" class="chip" aria-pressed="false">Đang giao</button>
+    <button type="button" data-status="delivered" class="chip" aria-pressed="false">Đã giao</button>
+    <button type="button" data-status="cancelled" class="chip" aria-pressed="false">Đã huỷ</button>
   </div>
 
   <button type="button" id="export-csv-btn" class="export-btn">Xuất file CSV</button>

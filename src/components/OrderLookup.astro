@@ -30,6 +30,7 @@
   import { ORDER_STATUS_LABELS } from "../lib/order-details";
   import { isOrderItems } from "../lib/order-pricing";
   import { escapeHtml } from "../lib/output";
+  import { formatDate } from "../lib/local-date";
 
   const form = document.getElementById("lookup-form") as HTMLFormElement;
   const result = document.getElementById("lookup-result")!;
@@ -38,7 +39,7 @@
     const items = isOrderItems(order.items)
       ? order.items.map((item) => `${item.productSlug} × ${item.quantity}`).join(", ")
       : "Thông tin sản phẩm chưa hợp lệ. Vui lòng liên hệ tiệm.";
-    const date = new Date(order.created_at).toLocaleDateString("vi-VN");
+    const date = formatDate(order.created_at);
     return `<li>
       <span class="order-code">${escapeHtml(order.code)}</span>
       <span class="order-date">${escapeHtml(date)}</span>

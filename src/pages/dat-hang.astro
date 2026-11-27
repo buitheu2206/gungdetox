@@ -3,9 +3,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import CustomSelect from "../components/CustomSelect.astro";
 import CustomInput from "../components/CustomInput.astro";
 import DatePicker from "../components/DatePicker.astro";
-import { BANK_QR_URL, DEPOSIT_LABEL } from "../lib/payment";
+import BankTransferInfo from "../components/BankTransferInfo.astro";
+import CopyButton from "../components/CopyButton.astro";
 import PaymentReceiptUpload from "../components/PaymentReceiptUpload.astro";
+import OptionCard from "../components/checkout/OptionCard.astro";
+import StepsIndicator from "../components/checkout/StepsIndicator.astro";
+import { DEPOSIT_LABEL } from "../lib/payment";
 import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
+import { DELIVERY_DISTRICTS, DELIVERY_SLOTS, OUTSIDE_DELIVERY_AREA } from "../lib/checkout-delivery";
+import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL, ZALO_QR_IMAGE } from "../lib/shop-contact";
 ---
 
 <BaseLayout
@@ -20,33 +26,12 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
         <strong>Thứ 2</strong> → giao tiếp <strong>Thứ 2 tuần sau</strong>) 💚
       </p>
       <p>
-        🌿 Muốn đổi ngày giao? Báo Tiệm qua SĐT <a href="tel:0888267009">088 826 7009</a>, Tiệm sẽ
+        🌿 Muốn đổi ngày giao? Báo Tiệm qua SĐT <a href={SHOP_TEL_URL}>{SHOP_PHONE_DISPLAY}</a>, Tiệm sẽ
         linh hoạt điều chỉnh và luôn nhắn xác nhận trước mỗi lần giao.
       </p>
     </div>
 
-    <ol class="steps-indicator" id="steps-indicator">
-      <li data-step="1" class="active">
-        <span class="step-badge">1</span>
-        <span class="step-label">Sản phẩm</span>
-      </li>
-      <li data-step="2">
-        <span class="step-badge">2</span>
-        <span class="step-label">Tuỳ chọn</span>
-      </li>
-      <li data-step="3">
-        <span class="step-badge">3</span>
-        <span class="step-label">Giao hàng</span>
-      </li>
-      <li data-step="4">
-        <span class="step-badge">4</span>
-        <span class="step-label">Xác nhận</span>
-      </li>
-      <li data-step="5">
-        <span class="step-badge">5</span>
-        <span class="step-label">Thanh toán</span>
-      </li>
-    </ol>
+    <StepsIndicator />
 
     <form id="order-form" novalidate>
       <!-- Bước 1 — Sản phẩm -->
@@ -76,30 +61,9 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
         <fieldset id="delivery-slot-fieldset" class="delivery-slot-fieldset" aria-describedby="delivery-slot-error">
           <legend>Khung giờ giao mong muốn <span class="required-mark" aria-hidden="true">*</span></legend>
           <div class="option-grid">
-            <label class="option-card">
-              <input type="radio" name="delivery-slot" value="8h-12h" required />
-              <span class="option-icon">☀️</span>
-              <span class="option-text">
-                <span class="option-title">Sáng</span>
-                <span class="option-subtitle">8h - 12h</span>
-              </span>
-            </label>
-            <label class="option-card">
-              <input type="radio" name="delivery-slot" value="13h-17h" />
-              <span class="option-icon">🌤️</span>
-              <span class="option-text">
-                <span class="option-title">Chiều</span>
-                <span class="option-subtitle">13h - 17h</span>
-              </span>
-            </label>
-            <label class="option-card">
-              <input type="radio" name="delivery-slot" value="18h-21h" />
-              <span class="option-icon">🌙</span>
-              <span class="option-text">
-                <span class="option-title">Tối</span>
-                <span class="option-subtitle">18h - 21h</span>
-              </span>
-            </label>
+            {DELIVERY_SLOTS.map((slot, index) => (
+              <OptionCard name="delivery-slot" value={slot.value} icon={slot.icon} title={slot.title} subtitle={slot.hours} required={index === 0} />
+            ))}
           </div>
           <span id="delivery-slot-error" class="field-error" aria-live="polite" hidden>Vui lòng chọn khung giờ giao</span>
         </fieldset>
@@ -140,35 +104,14 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
           <label>
             Quận
             <CustomSelect id="district">
-              <option value="Quận 1">Quận 1</option>
-              <option value="Quận 3">Quận 3</option>
-              <option value="Quận 4">Quận 4</option>
-              <option value="Quận 5">Quận 5</option>
-              <option value="Quận 6">Quận 6</option>
-              <option value="Quận 7">Quận 7</option>
-              <option value="Quận 8">Quận 8</option>
-              <option value="Quận 10">Quận 10</option>
-              <option value="Quận 11">Quận 11</option>
-              <option value="Quận 12">Quận 12</option>
-              <option value="Bình Thạnh">Bình Thạnh</option>
-              <option value="Bình Tân">Bình Tân</option>
-              <option value="Gò Vấp">Gò Vấp</option>
-              <option value="Phú Nhuận">Phú Nhuận</option>
-              <option value="Tân Bình">Tân Bình</option>
-              <option value="Tân Phú">Tân Phú</option>
-              <option value="Thủ Đức">Thủ Đức</option>
-              <option value="Bình Chánh">Bình Chánh</option>
-              <option value="Cần Giờ">Cần Giờ</option>
-              <option value="Củ Chi">Củ Chi</option>
-              <option value="Hóc Môn">Hóc Môn</option>
-              <option value="Nhà Bè">Nhà Bè</option>
-              <option value="Khác">Khác (ngoài khu vực giao chuẩn)</option>
+              {DELIVERY_DISTRICTS.map((district) => <option value={district}>{district}</option>)}
+              <option value={OUTSIDE_DELIVERY_AREA}>Khác (ngoài khu vực giao chuẩn)</option>
             </CustomSelect>
           </label>
           <CustomInput label="Số chai cũ muốn trả (nếu có)" type="number" id="bottles-returned" min="0" value="0" />
         </div>
         <p id="district-warning" class="warning" hidden>
-          ⚠️ Ngoài khu vực giao hàng chuẩn — vui lòng <a href="https://zalo.me/0888267009" target="_blank" rel="noopener">liên hệ tiệm qua Zalo</a> để được tư vấn trước khi đặt.
+          ⚠️ Ngoài khu vực giao hàng chuẩn — vui lòng <a href={ZALO_URL} target="_blank" rel="noopener">liên hệ tiệm qua Zalo</a> để được tư vấn trước khi đặt.
         </p>
         <div class="nav-row">
           <button type="button" class="back" data-back="2">Quay lại</button>
@@ -194,70 +137,16 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
             <fieldset id="payment-method-fieldset" class="payment-method">
               <legend>Hình thức thanh toán</legend>
               <div class="option-grid option-grid--cols-2">
-                <label class="option-card">
-                  <input type="radio" name="payment-method" value="bank_transfer" checked />
-                  <span class="option-icon">🏦</span>
-                  <span class="option-text">
-                    <span class="option-title">Chuyển khoản</span>
-                    <span class="option-subtitle">Trước khi giao</span>
-                  </span>
-                </label>
-                <label class="option-card">
-                  <input type="radio" name="payment-method" value="deposit" />
-                  <span class="option-icon">💵</span>
-                  <span class="option-text">
-                    <span class="option-title">{DEPOSIT_LABEL}</span>
-                    <span class="option-subtitle">Để xác nhận đơn</span>
-                  </span>
-                </label>
+                <OptionCard name="payment-method" value="bank_transfer" icon="🏦" title="Chuyển khoản" subtitle="Trước khi giao" checked />
+                <OptionCard name="payment-method" value="deposit" icon="💵" title={DEPOSIT_LABEL} subtitle="Để xác nhận đơn" />
               </div>
-              <label class="option-card">
-                <input type="radio" name="payment-method" value="zalo" />
-                <span class="option-icon">💬</span>
-                <span class="option-text">
-                  <span class="option-title">Liên hệ qua Zalo</span>
-                  <span class="option-subtitle">Nhắn tiệm để được hướng dẫn thanh toán</span>
-                </span>
-              </label>
+              <OptionCard name="payment-method" value="zalo" icon="💬" title="Liên hệ qua Zalo" subtitle="Nhắn tiệm để được hướng dẫn thanh toán" />
             </fieldset>
 
-            <div class="bank-info" id="bank-info">
-              <p class="bank-info-title">💳 Thông tin chuyển khoản</p>
+            <BankTransferInfo id="bank-info" forOrder>
               <p id="payment-instructions">Vui lòng chuyển khoản trước khi giao hàng.</p>
               <p id="payment-order-hint">Bấm Tiếp tục để nhận mã QR và nội dung chuyển khoản theo mã đơn.</p>
-              <div class="bank-info-body">
-                <img
-                  class="qr-code"
-                  src={BANK_QR_URL}
-                  alt="Mã QR chuyển khoản Vietcombank HKD GUNG DETOX"
-                  width="200"
-                  height="200"
-                  loading="lazy"
-                  hidden
-                />
-                <dl class="bank-details">
-                  <div class="bank-details-row">
-                    <dt>Ngân hàng</dt>
-                    <dd>Vietcombank</dd>
-                  </div>
-                  <div class="bank-details-row">
-                    <dt>Số tài khoản</dt>
-                    <dd class="account-number">
-                      <span>1065425789</span>
-                      <button type="button" class="copy-btn" data-copy="1065425789">Sao chép</button>
-                    </dd>
-                  </div>
-                  <div class="bank-details-row">
-                    <dt>Chủ tài khoản</dt>
-                    <dd>HKD GUNG DETOX</dd>
-                  </div>
-                  <div class="bank-details-row" id="transfer-content-row" hidden>
-                    <dt>Nội dung chuyển khoản</dt>
-                    <dd class="account-number"><span id="transfer-content"></span><button type="button" class="copy-btn" id="copy-transfer-content">Sao chép</button></dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
+            </BankTransferInfo>
           </div>
         </div>
 
@@ -278,23 +167,23 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
         <span class="order-id-label">Mã đơn của bạn</span>
         <div class="order-id-row">
           <strong id="order-id"></strong>
-          <button type="button" class="copy-btn" id="copy-order-id">Sao chép</button>
+          <CopyButton id="copy-order-id" />
         </div>
       </div>
 
       <p id="payment-followup-note" class="thank-you-note">📞 Tiệm sẽ liên hệ qua Zalo/hotline để xác nhận và báo phí ship cụ thể.</p>
 
       <div id="zalo-contact" hidden>
-        <a href="https://zalo.me/0888267009" target="_blank" rel="noopener" aria-label="Mở Zalo của GỪNG DETOX">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https%3A%2F%2Fzalo.me%2F0888267009"
+        <a href={ZALO_URL} target="_blank" rel="noopener" aria-label="Mở Zalo của GỪNG DETOX">
+          <img src={ZALO_QR_IMAGE}
             width="240" height="240" alt="Mã QR liên hệ Zalo GỪNG DETOX" loading="lazy" />
         </a>
         <p>Quét mã QR bằng điện thoại hoặc bấm nút bên dưới để nhắn tiệm.</p>
-        <strong>GỪNG DETOX · 088 826 7009</strong>
+        <strong>GỪNG DETOX · {SHOP_PHONE_DISPLAY}</strong>
         <div class="zalo-message-box">
           <p id="zalo-message-label">Sao chép lời nhắn rồi dán vào cuộc trò chuyện với tiệm:</p>
           <p id="zalo-message" aria-labelledby="zalo-message-label"></p>
-          <button type="button" class="copy-btn" id="copy-zalo-message">Sao chép lời nhắn</button>
+          <CopyButton id="copy-zalo-message" label="Sao chép lời nhắn" />
         </div>
       </div>
 
@@ -303,7 +192,7 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
       <div class="thank-you-actions">
         <button type="button" id="payment-back" class="thank-you-btn back">Quay lại</button>
         <button type="submit" form="receipt-form" id="receipt-submit" class="thank-you-btn thank-you-btn-primary" disabled>Xác nhận đặt hàng</button>
-        <a href="https://zalo.me/0888267009" id="payment-zalo" class="thank-you-btn thank-you-btn-primary" target="_blank" rel="noopener" hidden>Nhắn tiệm qua Zalo</a>
+        <a href={ZALO_URL} id="payment-zalo" class="thank-you-btn thank-you-btn-primary" target="_blank" rel="noopener" hidden>Nhắn tiệm qua Zalo</a>
         <a href="/" id="payment-home" class="thank-you-btn thank-you-btn-primary" hidden>Về trang chủ</a>
       </div>
     </section>
@@ -320,16 +209,12 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
   import { getProductUnitPrice as unitPrice, snapshotOrderItems, getOrderAmount } from "../lib/order-pricing";
   import { normalizeVietnamesePhone } from "../lib/input-validation";
   import { localDateValue } from "../lib/local-date";
+  import { formatPrice } from "../lib/money";
+  import { buildZaloOrderMessage, deliverySlotLabel, formatDeliveryDate, OUTSIDE_DELIVERY_AREA } from "../lib/checkout-delivery";
 
   interface CartItem {
     slug: string;
     quantity: number;
-  }
-
-  function formatDeliveryDate(dateStr: string): string {
-    if (!dateStr) return "";
-    const [y, m, d] = dateStr.split("-");
-    return `${d}/${m}/${y}`;
   }
 
   let products: ProductRow[] = [];
@@ -344,16 +229,9 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
   const deliveryDateInput = document.getElementById("delivery-date") as HTMLInputElement;
   const deliveryNoteInput = document.getElementById("delivery-note") as HTMLTextAreaElement;
 
-  const deliverySlotLabel: Record<string, string> = {
-    "8h-12h": "Sáng (8h - 12h)",
-    "13h-17h": "Chiều (13h - 17h)",
-    "18h-21h": "Tối (18h - 21h)",
-  };
-
   function deliveryTimeRangeText(): string {
-    const value = (form.querySelector('input[name="delivery-slot"]:checked') as HTMLInputElement)
-      ?.value;
-    return value ? deliverySlotLabel[value] ?? value : "";
+    const value = form.querySelector<HTMLInputElement>('input[name="delivery-slot"]:checked')?.value;
+    return value ? deliverySlotLabel(value) : "";
   }
   const districtSelect = document.getElementById("district") as HTMLSelectElement;
   const districtWarning = document.getElementById("district-warning") as HTMLElement;
@@ -392,10 +270,6 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
     return payment;
   }
 
-  function money(n?: number | null) {
-    return n != null ? `${n.toLocaleString("vi-VN")}đ` : "Đang cập nhật giá";
-  }
-
   function findProduct(slug: string) {
     return products.find((p) => p.slug === slug) ?? null;
   }
@@ -421,7 +295,7 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
         const p = findProduct(item.slug);
         if (!p) return "";
         const price = unitPrice(p);
-        const priceLabel = price != null ? money(price * item.quantity) : "Đang cập nhật giá";
+        const priceLabel = formatPrice(price != null ? price * item.quantity : null);
         const thumb = p.image_url
           ? `<img class="cart-item-thumb" src="${esc(safeMediaUrl(p.image_url))}" alt=""${cid} loading="lazy" />`
           : `<div class="cart-item-thumb cart-item-thumb-placeholder"${cid}>🫚</div>`;
@@ -445,7 +319,7 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
 
     if (cart.length > 0) {
       const total = cartTotal();
-      cartList.innerHTML += `<div class="cart-total"${cid}>Tổng tạm tính <strong${cid}>${total != null ? money(total) : "Đang cập nhật giá"}</strong></div>`;
+      cartList.innerHTML += `<div class="cart-total"${cid}>Tổng tạm tính <strong${cid}>${formatPrice(total)}</strong></div>`;
     }
 
     cartList.querySelectorAll<HTMLButtonElement>(".remove-item").forEach((btn) => {
@@ -501,6 +375,8 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
     stepsIndicator.querySelectorAll("li").forEach((li) => {
       const liStep = Number(li.getAttribute("data-step"));
       li.classList.toggle("active", liStep === step);
+      if (liStep === step) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
       li.classList.toggle("done", liStep < step);
     });
     if (step === 4) renderSummary();
@@ -518,7 +394,7 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
       ${itemLines}
       <p>Ngày giao: ${formatDeliveryDate(deliveryDateInput.value)}${deliveryTimeRangeText() ? ` (${esc(deliveryTimeRangeText())})` : ""}</p>
       ${deliveryNoteInput.value ? `<p>Ghi chú: ${esc(deliveryNoteInput.value)}</p>` : ""}
-      <p>Tạm tính: ${money(cartTotal())} (chưa gồm phí ship)</p>
+      <p>Tạm tính: ${formatPrice(cartTotal())} (chưa gồm phí ship)</p>
       <p>Giao tới: ${esc((document.getElementById("address") as HTMLInputElement).value)},
       ${esc(districtSelect.value)}</p>
     `;
@@ -581,32 +457,13 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
   addToCartBtn.addEventListener("click", addToCart);
 
   districtSelect.addEventListener("change", () => {
-    districtWarning.hidden = districtSelect.value !== "Khác";
+    districtWarning.hidden = districtSelect.value !== OUTSIDE_DELIVERY_AREA;
   });
 
   paymentMethodInputs.forEach((input) => {
     input.addEventListener("change", () => updatePaymentInstructions());
   });
   updatePaymentInstructions();
-
-  document.querySelectorAll<HTMLButtonElement>(".copy-btn").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const text = btn.dataset.copy ?? "";
-      const original = btn.textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = "Đã sao chép ✓";
-        btn.classList.add("copied");
-      } catch {
-        alert("Không sao chép được, vui lòng copy thủ công: " + text);
-        return;
-      }
-      setTimeout(() => {
-        btn.textContent = original;
-        btn.classList.remove("copied");
-      }, 1500);
-    });
-  });
 
   function getCheckoutOrderData() {
     const payment = updatePaymentInstructions();
@@ -649,20 +506,15 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
     const isZalo = isZaloPayment();
     setContactMode(isZalo);
     if (isZalo) {
-      const selectedProducts = cart.map((item) =>
-        `- ${findProduct(item.slug)?.name ?? item.slug}: số lượng ${item.quantity}`
-      ).join("\n");
-      const phone = (document.getElementById("phone") as HTMLInputElement).value.trim();
-      const address = (document.getElementById("address") as HTMLInputElement).value.trim();
-      const note = deliveryNoteInput.value.trim();
-      const deliveryDetails = [
-        `Số điện thoại: ${phone}`,
-        `Địa chỉ giao: ${address}, ${districtSelect.value}`,
-        `Ngày giao: ${formatDeliveryDate(deliveryDateInput.value)}`,
-        `Giờ giao: ${deliveryTimeRangeText()}`,
-        ...(note ? [`Ghi chú: ${note}`] : []),
-      ].join("\n");
-      const message = `Chào tiệm GỪNG DETOX, mình đang muốn mua:\n${selectedProducts}\n\n${deliveryDetails}\n\nNhờ tiệm tư vấn thêm và hướng dẫn mình đặt hàng, thanh toán nhé. Cảm ơn tiệm!`;
+      const message = buildZaloOrderMessage({
+        items: cart.map((item) => ({ name: findProduct(item.slug)?.name ?? item.slug, quantity: item.quantity })),
+        phone: (document.getElementById("phone") as HTMLInputElement).value.trim(),
+        address: (document.getElementById("address") as HTMLInputElement).value.trim(),
+        district: districtSelect.value,
+        deliveryDate: deliveryDateInput.value,
+        deliveryTime: deliveryTimeRangeText(),
+        note: deliveryNoteInput.value.trim(),
+      });
       document.getElementById("zalo-message")!.textContent = message;
       document.getElementById("copy-zalo-message")!.dataset.copy = message;
       goToStep(5);
@@ -730,7 +582,7 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
     set: "5 Set Detox",
   };
   const optionHtml = (p: ProductRow) =>
-    `<option value="${esc(p.slug)}">${esc(p.name)} — ${money(unitPrice(p))}</option>`;
+    `<option value="${esc(p.slug)}">${esc(p.name)} — ${formatPrice(unitPrice(p))}</option>`;
 
   productSelect.innerHTML = (["single", "combo", "set"] as const)
     .map((type) => {
@@ -778,71 +630,6 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
     #order-form {
       padding: 2.4rem;
     }
-  }
-
-  .steps-indicator {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    list-style: none;
-    padding: 0;
-    margin: 1.75rem 0;
-    font-size: 0.8rem;
-  }
-
-  .steps-indicator::before {
-    content: "";
-    position: absolute;
-    top: 15px;
-    left: 6%;
-    right: 6%;
-    height: 2px;
-    background: var(--color-bg-alt);
-    z-index: 0;
-  }
-
-  .steps-indicator li {
-    position: relative;
-    z-index: 1;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    color: #9ca3af;
-  }
-
-  .step-badge {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fff;
-    border: 2px solid var(--color-bg-alt);
-    font-weight: 700;
-    font-size: 0.85rem;
-    color: #9ca3af;
-    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
-  }
-
-  .steps-indicator li.done .step-badge {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: #fff;
-  }
-
-  .steps-indicator li.active .step-badge {
-    border-color: var(--color-primary);
-    background: #fff;
-    color: var(--color-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
-  }
-
-  .steps-indicator li.active .step-label {
-    color: var(--color-primary);
-    font-weight: 600;
   }
 
   .step {
@@ -942,73 +729,9 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .option-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.9rem 0.5rem;
-    border: 1.5px solid #e2ddd0;
-    border-radius: var(--radius-sm);
-    background: #fff;
-    font-weight: 400;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .option-card:hover {
-    border-color: var(--color-primary);
-  }
-
-  .option-card input {
-    position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
-    margin: 0;
-    accent-color: var(--color-primary);
-  }
-
-  .option-icon {
-    font-size: 1.5rem;
-    line-height: 1;
-  }
-
-  .option-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  .option-title {
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--color-primary-dark, var(--color-primary));
-  }
-
-  .option-subtitle {
-    font-size: 0.8rem;
-    font-weight: 400;
-    color: var(--color-text-muted);
-  }
-
-  .option-card:has(input:checked) {
-    border-color: var(--color-primary);
-    background: var(--color-bg-alt);
-    box-shadow: 0 0 0 1.5px var(--color-primary);
-  }
-
   @media (max-width: 480px) {
     .option-grid {
       grid-template-columns: 1fr;
-    }
-
-    .option-grid .option-card {
-      flex-direction: row;
-      justify-content: flex-start;
-      text-align: left;
-      padding: 0.7rem 0.9rem;
     }
   }
 
@@ -1262,95 +985,6 @@ import { VIETNAMESE_MOBILE_PATTERN } from "../lib/input-validation";
   .ginger-shot-schedule-note a {
     color: var(--color-primary);
     font-weight: 600;
-  }
-
-  .bank-info {
-    text-align: left;
-    background: #fff;
-    border: 1px solid var(--color-bg-alt);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    padding: 1.1rem 1.2rem;
-  }
-
-  .bank-info-title {
-    margin: 0 0 0.9rem;
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--color-secondary);
-  }
-
-  .bank-info-body {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.1rem;
-    align-items: flex-start;
-  }
-
-  .bank-info .qr-code {
-    width: 132px;
-    height: 132px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-bg-alt);
-    flex-shrink: 0;
-  }
-
-  .bank-details {
-    flex: 1;
-    min-width: 180px;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-
-  .bank-details-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  .bank-details-row dt {
-    margin: 0;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--color-text-muted);
-    font-weight: 600;
-  }
-
-  .bank-details-row dd {
-    margin: 0;
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--color-text);
-  }
-
-  .account-number {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    font-family: monospace;
-    font-size: 1.05rem;
-    letter-spacing: 0.02em;
-  }
-
-  .copy-btn {
-    padding: 0.25rem 0.65rem;
-    border-radius: 999px;
-    border: 1px solid var(--color-primary);
-    background: #fff;
-    color: var(--color-primary);
-    font-size: 0.72rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-
-  .copy-btn.copied {
-    background: var(--color-primary);
-    color: #fff;
   }
 
   .thank-you-card {

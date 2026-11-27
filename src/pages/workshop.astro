@@ -1,7 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL } from "../lib/shop-contact";
 
-const registrationUrl = "https://zalo.me/0888267009";
+const registrationUrl = ZALO_URL;
 const workshops = [
   {
     name: "Học làm Ginger Shot",
@@ -81,7 +82,7 @@ const benefits = [
       <p>Nhắn GỪNG để đăng ký Ginger Shot hoặc Bia Gừng và nhận thông tin ưu đãi.</p>
       <div class="actions">
         <a class="button" href={registrationUrl} target="_blank" rel="noopener">Đăng ký qua Zalo</a>
-        <a class="text-link" href="tel:0888267009">Gọi 0888 267 009</a>
+        <a class="text-link" href={SHOP_TEL_URL}>Gọi {SHOP_PHONE_DISPLAY}</a>
       </div>
     </section>
 

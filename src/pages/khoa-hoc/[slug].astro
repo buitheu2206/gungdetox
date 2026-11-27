@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ShareButton from "../../components/ShareButton.astro";
 import { packages } from "../../lib/courses";
+import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL } from "../../lib/shop-contact";
 
 export async function getStaticPaths() {
   return packages.map((p) => ({ params: { slug: p.slug }, props: { pkg: p } }));
@@ -36,7 +37,7 @@ const { pkg } = Astro.props;
           <a class="package-cta" href="https://forms.gle/hLtzhyzPiQtnxnbe6" target="_blank" rel="noopener">
             Đăng ký khóa học
           </a>
-          <a class="hotline-btn" href="tel:0888267009">📞 0888 267 009</a>
+          <a class="hotline-btn" href={SHOP_TEL_URL}>📞 {SHOP_PHONE_DISPLAY}</a>
         </div>
         <ShareButton />
       </div>
@@ -86,7 +87,7 @@ const { pkg } = Astro.props;
     <section class="detail-section">
       <h2>Trao đổi với GỪNG về gói học</h2>
       <p>Nhắn GỪNG để trao đổi nhu cầu, lịch triển khai và nội dung chuyển giao trước khi đăng ký.</p>
-      <a class="package-cta" href="https://zalo.me/0888267009" target="_blank" rel="noopener">Tư vấn gói học qua Zalo</a>
+      <a class="package-cta" href={ZALO_URL} target="_blank" rel="noopener">Tư vấn gói học qua Zalo</a>
     </section>
 
     {pkg.slug === "cong-thuc" && (

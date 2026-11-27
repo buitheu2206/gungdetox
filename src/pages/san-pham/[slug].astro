@@ -2,6 +2,8 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ShareButton from "../../components/ShareButton.astro";
 import { loadAllRows } from "../../lib/load-rows";
+import { formatPrice } from "../../lib/money";
+import { getProductUnitPrice } from "../../lib/order-pricing";
 import { supabase } from "../../lib/supabase";
 import { productCardHtml, comboCardHtml, setDetoxCardHtml, type ProductRow } from "../../lib/templates";
 
@@ -56,7 +58,7 @@ const ctaLabel =
       ? "Chọn combo này"
       : "Chọn set này";
 
-const price = product.type === "single" ? product.price_retail : product.price;
+const price = getProductUnitPrice(product);
 const images = [product.image_url, ...(product.gallery_images ?? [])].filter(Boolean);
 ---
 
@@ -121,7 +123,7 @@ const images = [product.image_url, ...(product.gallery_images ?? [])].filter(Boo
 
         <div class="order-box">
           <p class="price" id="p-price">
-            {price != null ? `${Number(price).toLocaleString("vi-VN")}đ` : "Đang cập nhật giá"}
+            {formatPrice(price)}
           </p>
 
           <a class="btn-primary" id="p-cta" href={`/dat-hang?product=${encodeURIComponent(product.slug)}`}>
@@ -152,6 +154,8 @@ const images = [product.image_url, ...(product.gallery_images ?? [])].filter(Boo
 
 <script>
   import { initDetailGallery } from "../../lib/detail-gallery";
+  import { formatPrice } from "../../lib/money";
+  import { getProductUnitPrice } from "../../lib/order-pricing";
   import { supabase } from "../../lib/supabase";
 
   const page = document.querySelector(".detail-page") as HTMLElement;
@@ -166,7 +170,12 @@ const images = [product.image_url, ...(product.gallery_images ?? [])].filter(Boo
     .select("*")
     .eq("slug", slug)
     .maybeSingle()
-    .then(({ data: p }) => {
+    .then(({ data: p, error }) => {
+      if (error) {
+        // Keep the build-time content rather than replacing a readable product with an error.
+        console.error("Không tải lại được sản phẩm", { slug, error });
+        return;
+      }
       if (!p) return; // sản phẩm đã bị xoá sau build — giữ nguyên nội dung cũ, không báo lỗi
       const setText = (id: string, value?: string | null) => {
         const el = document.getElementById(id);
@@ -179,11 +188,9 @@ const images = [product.image_url, ...(product.gallery_images ?? [])].filter(Boo
       setText("p-description", p.description);
       setText("p-origin", p.origin_story);
 
-      const price = p.type === "single" ? p.price_retail : p.price;
       const priceEl = document.getElementById("p-price");
       if (priceEl) {
-        priceEl.textContent =
-          price != null ? `${Number(price).toLocaleString("vi-VN")}đ` : "Đang cập nhật giá";
+        priceEl.textContent = formatPrice(getProductUnitPrice(p));
       }
 
       const images = [p.image_url, ...(p.gallery_images ?? [])].filter(Boolean);

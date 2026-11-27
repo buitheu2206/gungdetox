@@ -1,11 +1,12 @@
 ---
 // Widget cố định 2 nút Zalo + Messenger, ưu tiên ngang nhau — mục 6.1 section "Widget cố định"
+import { MESSENGER_URL, ZALO_URL } from "../lib/shop-contact";
 ---
 
 <div class="floating-contact">
   <a
     class="fab fab-zalo"
-    href="https://zalo.me/0888267009"
+    href={ZALO_URL}
     target="_blank"
     rel="noopener"
     aria-label="Chat Zalo"
@@ -15,7 +16,7 @@
   </a>
   <a
     class="fab fab-messenger"
-    href="https://m.me/gungdetox"
+    href={MESSENGER_URL}
     target="_blank"
     rel="noopener"
     aria-label="Nhắn Messenger"

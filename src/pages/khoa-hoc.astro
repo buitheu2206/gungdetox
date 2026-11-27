@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ShareButton from "../components/ShareButton.astro";
 import { packages } from "../lib/courses";
+import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL } from "../lib/shop-contact";
 
 const features = [
   { icon: "🌿", title: "Công thức độc quyền", desc: "Chuẩn vị GỪNG DETOX" },
@@ -61,7 +62,7 @@ const includedGroups = [
             đã có lượng khách hàng ổn định tại Sài Gòn.
           </p>
           <div class="franchise-hero-actions">
-            <a class="hotline-btn" href="tel:0888267009">📞 0888 267 009</a>
+            <a class="hotline-btn" href={SHOP_TEL_URL}>📞 {SHOP_PHONE_DISPLAY}</a>
             <ShareButton />
           </div>
         </div>
@@ -137,6 +138,8 @@ const includedGroups = [
       <img
         class="package-overview-img"
         src="/images/nhuong-quyen/goi-nhuong-quyen.webp"
+        width="1536"
+        height="1024"
         alt="So sánh các hình thức nhượng quyền GỪNG DETOX"
         loading="lazy"
       />
@@ -193,6 +196,8 @@ const includedGroups = [
       <img
         class="roadmap-img"
         src="/images/nhuong-quyen/roadmap-goi-2.webp"
+        width="2055"
+        height="765"
         alt="Lộ trình chi tiết Gói Học + Marketing GỪNG DETOX"
         loading="lazy"
       />
@@ -201,6 +206,8 @@ const includedGroups = [
       <img
         class="roadmap-img"
         src="/images/nhuong-quyen/roadmap-full.webp"
+        width="2056"
+        height="765"
         alt="Lộ trình nhượng quyền đầy đủ GỪNG DETOX — từ đăng ký đến tự vận hành"
         loading="lazy"
       />
@@ -235,8 +242,8 @@ const includedGroups = [
         phần còn lại lần lượt là 19.000.000đ, 29.000.000đ hoặc 40.000.000đ trước khi học thực tế.
       </p>
       <div class="cta-btn-row">
-        <a class="register-btn" href="https://zalo.me/0888267009" target="_blank" rel="noopener">💬 Liên hệ tư vấn qua Zalo</a>
-        <a class="hotline-btn" href="tel:0888267009">📞 Hotline: 0888 267 009</a>
+        <a class="register-btn" href={ZALO_URL} target="_blank" rel="noopener">💬 Liên hệ tư vấn qua Zalo</a>
+        <a class="hotline-btn" href={SHOP_TEL_URL}>📞 Hotline: {SHOP_PHONE_DISPLAY}</a>
         <a class="register-btn" href="https://forms.gle/hLtzhyzPiQtnxnbe6" target="_blank" rel="noopener">
           📝 Đăng ký khóa học
         </a>

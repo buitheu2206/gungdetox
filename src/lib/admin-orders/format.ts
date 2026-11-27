@@ -1,6 +1,7 @@
 // Shared order labels and item summaries used by the table and CSV export.
 import type { ProductRow } from "../templates.ts";
 import { getOrderAmount, type OrderItem } from "../order-pricing.ts";
+import { formatVnd } from "../money.ts";
 
 export const paymentMethodLabel: Record<string, string> = {
   bank_transfer: "Chuyển khoản",
@@ -18,7 +19,7 @@ export function quantitiesSummary(items: OrderItem[]) {
 
 export function moneyLabel(value?: number | null) {
   return typeof value === "number" && Number.isFinite(value) && value >= 0
-    ? `${value.toLocaleString("vi-VN")}đ` : "—";
+    ? formatVnd(value) : "—";
 }
 
 export function unitPricesSummary(items: OrderItem[]) {

@@ -1,5 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { loadAllRows } from "../lib/load-rows";
+import { supabase } from "../lib/supabase";
+import { blogCardHtml, BLOG_CARD_COLUMNS, type PostRow } from "../lib/templates";
+
+// Rendered at build so the list shows without waiting for JS; the script refreshes it with edits made since.
+const posts = await loadAllRows<PostRow>((from, to) =>
+  supabase.from("posts").select(BLOG_CARD_COLUMNS).order("published_at", { ascending: false }).order("id").range(from, to));
 ---
 
 <BaseLayout
@@ -12,30 +19,27 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <p>Sức khỏe, detox và cách dùng đồ uống GỪNG DETOX đúng cách.</p>
     </section>
 
-    <div class="grid" id="blog-grid">
-      <p class="loading">Đang tải bài viết...</p>
-    </div>
+    <div class="grid" id="blog-grid" set:html={posts.length ? posts.map(blogCardHtml).join("") : "<p>Chưa có bài viết.</p>"} />
   </main>
 </BaseLayout>
 
 <script>
+  import { loadAllRows } from "../lib/load-rows";
   import { supabase } from "../lib/supabase";
-  import { blogCardHtml, type PostRow } from "../lib/templates";
+  import { blogCardHtml, BLOG_CARD_COLUMNS, type PostRow } from "../lib/templates";
 
   const grid = document.getElementById("blog-grid")!;
 
-  const { data, error } = await supabase
-    .from("posts")
-    .select("*")
-    .order("published_at", { ascending: false });
-
-  if (error) {
-    grid.innerHTML = `<p class="error">Không tải được bài viết: ${error.message}</p>`;
-  } else {
-    const posts = (data ?? []) as PostRow[];
+  try {
+    // Same query as the build so an unchanged list renders identically.
+    const posts = await loadAllRows<PostRow>((from, to) =>
+      supabase.from("posts").select(BLOG_CARD_COLUMNS).order("published_at", { ascending: false }).order("id").range(from, to));
     grid.innerHTML = posts.length
       ? posts.map(blogCardHtml).join("")
       : "<p>Chưa có bài viết.</p>";
+  } catch (error) {
+    // Keep the build-time list rather than replacing readable posts with an error.
+    console.error("Không tải lại được danh sách bài viết", { error });
   }
 </script>
 
@@ -57,13 +61,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     gap: 1.25rem;
   }
 
-  .grid > .blog-card {
+  /* Cards are injected with set:html/innerHTML, so they carry no scoped data-astro-cid attribute. */
+  .grid > :global(.blog-card) {
     background: #fff;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
-  }
-
-  .loading {
-    color: var(--color-text-muted);
   }
 </style>

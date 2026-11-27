@@ -1,7 +1,16 @@
 // Dùng chung hướng dẫn chuyển khoản ở bước xác nhận và sau khi tạo đơn.
+import { formatVnd } from "./money.ts";
+
 export const DEPOSIT_AMOUNT = 200_000;
-export const DEPOSIT_LABEL = `Cọc ${DEPOSIT_AMOUNT.toLocaleString("vi-VN")}đ`;
-export const BANK_QR_URL = "https://img.vietqr.io/image/970436-1065425789-qr_only.png";
+export const DEPOSIT_LABEL = `Cọc ${formatVnd(DEPOSIT_AMOUNT)}`;
+export const BANK_ACCOUNT = {
+  bankName: "Vietcombank",
+  // VietQR identifies the bank by its BIN.
+  bankBin: "970436",
+  number: "1065425789",
+  holder: "HKD GUNG DETOX",
+} as const;
+export const BANK_QR_URL = `https://img.vietqr.io/image/${BANK_ACCOUNT.bankBin}-${BANK_ACCOUNT.number}-qr_only.png`;
 const BANK_TRANSFER_PREFIX = "WEB";
 
 export function getPaymentInstructions(isDeposit: boolean, orderCode?: string) {

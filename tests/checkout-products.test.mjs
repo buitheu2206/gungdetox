@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { assertCheckoutAvailable, getCartBottleType, getCheckoutProducts, getInitialCheckoutItem } from "../src/lib/checkout-products.ts";
-import { localDateValue } from "../src/lib/local-date.ts";
+import { formatDate, localDateValue } from "../src/lib/local-date.ts";
 
 function productsClient(result) {
   const calls = [];
@@ -74,4 +74,9 @@ test("should send plastic only when no product in the cart comes in glass", () =
 test("should use the local calendar day for the earliest delivery date", () => {
   // 1am local on 5 Jan is still 4 Jan in UTC for timezones ahead of UTC, like Vietnam.
   assert.equal(localDateValue(new Date(2026, 0, 5, 1)), "2026-01-05");
+});
+
+test("should show timestamps as the Vietnam calendar day even when built on a UTC machine", () => {
+  // 20:30 UTC on 4 Dec is 03:30 on 5 Dec in Vietnam (UTC+7).
+  assert.equal(formatDate("2026-12-04T20:30:00Z"), "05/12/2026");
 });

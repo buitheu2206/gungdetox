@@ -2,9 +2,11 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ShareButton from "../../components/ShareButton.astro";
 import { loadAllRows } from "../../lib/load-rows";
+import { formatDate } from "../../lib/local-date";
 import { supabase } from "../../lib/supabase";
 import { blogCardHtml, tagLabel, type PostRow } from "../../lib/templates";
 import { renderPostBodyHtml } from "../../lib/post-html";
+import { sha256Hex } from "../../lib/text-digest";
 
 // Cùng pattern với /san-pham/[slug].astro: pre-render tại build time (getStaticPaths)
 // cho URL đẹp/SEO, script phía client fetch lại đúng slug để cập nhật nội dung
@@ -16,9 +18,10 @@ export async function getStaticPaths() {
 
 const { post, allPosts } = Astro.props as { post: PostRow; allPosts: PostRow[] };
 
-const formattedDate = post.published_at
-  ? new Date(post.published_at).toLocaleDateString("vi-VN")
-  : "";
+// Lets the client skip loading sanitize-html when the body has not changed since the build.
+const bodyDigest = await sha256Hex(post.body ?? "");
+
+const formattedDate = post.published_at ? formatDate(post.published_at) : "";
 
 const images = [post.image_url, ...(post.gallery_images ?? [])].filter(Boolean) as string[];
 
@@ -32,7 +35,7 @@ const relatedPosts = allPosts
   title={`${post.title} — GỪNG DETOX`}
   description={post.title}
 >
-  <main class="post-page" data-slug={post.slug}>
+  <main class="post-page" data-slug={post.slug} data-body-digest={bodyDigest}>
     <nav class="breadcrumb">
       <a href="/blog">Blog</a> / <span id="bc-title">{post.title}</span>
     </nav>
@@ -95,9 +98,10 @@ const relatedPosts = allPosts
 
 <script>
   import { initDetailGallery } from "../../lib/detail-gallery";
+  import { formatDate } from "../../lib/local-date";
   import { supabase } from "../../lib/supabase";
-  import { tagLabel } from "../../lib/templates";
-  import { renderPostBodyHtml } from "../../lib/post-html";
+  import { tagLabel, type PostRow } from "../../lib/templates";
+  import { sha256Hex } from "../../lib/text-digest";
 
   const page = document.querySelector(".post-page") as HTMLElement;
   const slug = page?.dataset.slug;
@@ -105,39 +109,48 @@ const relatedPosts = allPosts
 
   const renderThumbs = initDetailGallery(document.querySelector(".gallery"), "p-cover");
 
-  supabase
-    .from("posts")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle()
-    .then(({ data: p }) => {
-      if (!p) return; // bài đã bị xoá sau build — giữ nguyên nội dung cũ, không báo lỗi
+  function setText(id: string, value?: string | null) {
+    const el = document.getElementById(id);
+    if (el && value) el.textContent = value;
+  }
 
-      document.title = `${p.title} — GỪNG DETOX`;
-      const setText = (id: string, value?: string | null) => {
-        const el = document.getElementById(id);
-        if (el && value) el.textContent = value;
-      };
-      setText("bc-title", p.title);
-      setText("p-title", p.title);
-      setText("p-tag", p.tag ? (tagLabel[p.tag] ?? p.tag) : null);
+  async function renderBodyIfEdited(body?: string | null) {
+    const bodyEl = document.getElementById("p-body");
+    if (!bodyEl || !body || (await sha256Hex(body)) === page.dataset.bodyDigest) return;
+    // sanitize-html is ~55 KB gzipped, so it is only fetched for posts edited after the build.
+    const { renderPostBodyHtml } = await import("../../lib/post-html");
+    bodyEl.innerHTML = renderPostBodyHtml(body);
+  }
 
-      const metaEl = document.getElementById("p-meta");
-      if (metaEl) {
-        const date = p.published_at ? new Date(p.published_at).toLocaleDateString("vi-VN") : "";
-        metaEl.textContent = `${date}${p.read_time ? ` · ${p.read_time}` : ""}`;
-      }
+  async function applyPost(p: PostRow) {
+    document.title = `${p.title} — GỪNG DETOX`;
+    setText("bc-title", p.title);
+    setText("p-title", p.title);
+    setText("p-tag", p.tag ? (tagLabel[p.tag] ?? p.tag) : null);
 
-      const images = [p.image_url, ...(p.gallery_images ?? [])].filter(Boolean) as string[];
-      const cover = document.getElementById("p-cover");
-      if (images.length > 0 && cover?.tagName === "IMG") {
-        (cover as HTMLImageElement).src = images[0];
-      }
-      renderThumbs(images);
+    const metaEl = document.getElementById("p-meta");
+    if (metaEl) {
+      const date = p.published_at ? formatDate(p.published_at) : "";
+      metaEl.textContent = `${date}${p.read_time ? ` · ${p.read_time}` : ""}`;
+    }
 
-      const bodyEl = document.getElementById("p-body");
-      if (bodyEl && p.body) bodyEl.innerHTML = renderPostBodyHtml(p.body);
-    });
+    const images = [p.image_url, ...(p.gallery_images ?? [])].filter(Boolean) as string[];
+    const cover = document.getElementById("p-cover");
+    if (images.length > 0 && cover?.tagName === "IMG") {
+      (cover as HTMLImageElement).src = images[0];
+    }
+    renderThumbs(images);
+    await renderBodyIfEdited(p.body);
+  }
+
+  const { data: post, error } = await supabase.from("posts").select("*").eq("slug", slug).maybeSingle();
+  if (error) {
+    // Keep the build-time content rather than replacing a readable post with an error.
+    console.error("Không tải lại được bài viết", { slug, error });
+  } else if (post) {
+    // No row means the post was deleted after the build; the built content stays.
+    await applyPost(post as PostRow);
+  }
 </script>
 
 <style>

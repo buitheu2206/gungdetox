@@ -1,0 +1,126 @@
+---
+// Shop bank details with QR. `forOrder` starts with the QR hidden and adds the transfer-content
+// row that checkout fills once an order code exists; the default slot holds extra instructions.
+import CopyButton from "./CopyButton.astro";
+import { BANK_ACCOUNT, BANK_QR_URL } from "../lib/payment";
+
+interface Props {
+  id?: string;
+  forOrder?: boolean;
+}
+
+const { id, forOrder = false } = Astro.props;
+---
+
+<div class="bank-info" id={id}>
+  <p class="bank-info-title">💳 Thông tin chuyển khoản</p>
+  <slot />
+  <div class="bank-info-body">
+    <img
+      class="qr-code"
+      src={BANK_QR_URL}
+      alt={`Mã QR chuyển khoản ${BANK_ACCOUNT.bankName} ${BANK_ACCOUNT.holder}`}
+      width="200"
+      height="200"
+      loading="lazy"
+      hidden={forOrder}
+    />
+    <dl class="bank-details">
+      <div class="bank-details-row">
+        <dt>Ngân hàng</dt>
+        <dd>{BANK_ACCOUNT.bankName}</dd>
+      </div>
+      <div class="bank-details-row">
+        <dt>Số tài khoản</dt>
+        <dd class="account-number">
+          <span>{BANK_ACCOUNT.number}</span>
+          <CopyButton text={BANK_ACCOUNT.number} />
+        </dd>
+      </div>
+      <div class="bank-details-row">
+        <dt>Chủ tài khoản</dt>
+        <dd>{BANK_ACCOUNT.holder}</dd>
+      </div>
+      {forOrder && (
+        <div class="bank-details-row" id="transfer-content-row" hidden>
+          <dt>Nội dung chuyển khoản</dt>
+          <dd class="account-number"><span id="transfer-content"></span><CopyButton id="copy-transfer-content" /></dd>
+        </div>
+      )}
+    </dl>
+  </div>
+</div>
+
+<style>
+  .bank-info {
+    text-align: left;
+    background: #fff;
+    border: 1px solid var(--color-bg-alt);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 1.1rem 1.2rem;
+  }
+
+  .bank-info-title {
+    margin: 0 0 0.9rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--color-secondary);
+  }
+
+  .bank-info-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+    align-items: flex-start;
+  }
+
+  .qr-code {
+    width: 132px;
+    height: 132px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-bg-alt);
+    flex-shrink: 0;
+  }
+
+  .bank-details {
+    flex: 1;
+    min-width: 180px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .bank-details-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .bank-details-row dt {
+    margin: 0;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .bank-details-row dd {
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-text);
+  }
+
+  .account-number {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-family: monospace;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+  }
+</style>

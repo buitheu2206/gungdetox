@@ -23,6 +23,7 @@ import CustomInput from "./CustomInput.astro";
   import { supabase } from "../lib/supabase";
   import { getCheckoutProducts } from "../lib/checkout-products";
   import { getProductUnitPrice } from "../lib/order-pricing";
+  import { formatVnd } from "../lib/money";
 
   const select = document.getElementById("fermented-product") as HTMLSelectElement;
   const quantity = document.getElementById("fermented-quantity") as HTMLInputElement;
@@ -41,7 +42,7 @@ import CustomInput from "./CustomInput.astro";
     select.replaceChildren(...products.map((product) => {
       const price = getProductUnitPrice(product);
       if (price === null) throw new Error(`Chưa có giá cho ${product.name}.`);
-      return new Option(`${product.name} — ${price.toLocaleString("vi-VN")}đ/lốc`, product.slug);
+      return new Option(`${product.name} — ${formatVnd(price)}/lốc`, product.slug);
     }));
 
     function updateSelection() {
@@ -50,7 +51,7 @@ import CustomInput from "./CustomInput.astro";
       const count = Number(quantity.value);
       const valid = price !== null && Number.isSafeInteger(count) && count > 0 && Number.isSafeInteger(price * count);
       button.disabled = !valid;
-      total.textContent = valid ? `${(price * count).toLocaleString("vi-VN")}đ` : "Vui lòng chọn sản phẩm và số lượng hợp lệ.";
+      total.textContent = valid ? formatVnd(price * count) : "Vui lòng chọn sản phẩm và số lượng hợp lệ.";
       const photo = packageImages[select.value];
       if (photo) {
         image.src = photo.src;

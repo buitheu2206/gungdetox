@@ -1,6 +1,19 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../lib/detox-packages";
+import { loadAllRows } from "../lib/load-rows";
+import { formatVnd } from "../lib/money";
+import { renderCatalogHtml } from "../lib/product-catalog";
+import { supabase } from "../lib/supabase";
+import type { ProductRow } from "../lib/templates";
+import { MESSENGER_URL, ZALO_URL } from "../lib/shop-contact";
+
+// Rendered at build so products show without waiting for JS; the script refreshes them with edits made since.
+const products = await loadAllRows<ProductRow>((from, to) =>
+  supabase.from("products").select("*").order("sort_order", { ascending: true }).order("id").range(from, to));
+const catalog = renderCatalogHtml(products);
+// Seeds the client filters so they work before (or without) the refresh; "<" is escaped so a value cannot close the tag.
+const buildProductsJson = JSON.stringify(products).replaceAll("<", "\\u003c");
 ---
 
 <BaseLayout
@@ -14,13 +27,14 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
     </section>
 
     <div class="filter-chips" id="filter-chips">
-      <button data-filter="all" class="chip active">Tất cả</button>
-      <button data-filter="ginger-shot" class="chip">Ginger Shot</button>
-      <button data-filter="bia-gung" class="chip">Bia Gừng</button>
-      <button data-filter="kombucha" class="chip">Kombucha</button>
-      <button data-filter="set-detox" class="chip">5 Set Detox</button>
-      <button data-filter="combo" class="chip">Combo & quà tặng</button>
+      <button type="button" data-filter="all" class="chip active" aria-pressed="true">Tất cả</button>
+      <button type="button" data-filter="ginger-shot" class="chip" aria-pressed="false">Ginger Shot</button>
+      <button type="button" data-filter="bia-gung" class="chip" aria-pressed="false">Bia Gừng</button>
+      <button type="button" data-filter="kombucha" class="chip" aria-pressed="false">Kombucha</button>
+      <button type="button" data-filter="set-detox" class="chip" aria-pressed="false">5 Set Detox</button>
+      <button type="button" data-filter="combo" class="chip" aria-pressed="false">Combo & quà tặng</button>
     </div>
+    <script is:inline type="application/json" id="build-products" set:html={buildProductsJson} />
 
     <section class="product-intro" data-intro="ginger-shot" aria-labelledby="ginger-intro-title" hidden>
       <h2 id="ginger-intro-title">🌿 Vì sao GỪNG khuyên đi trọn liệu trình 4 tháng?</h2>
@@ -200,7 +214,7 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
                 <label class="detox-package-option">
                   <input type="radio" name="product" value={packageOption.slug} checked={index === 0} required />
                   <span>{packageOption.days} ngày · {packageOption.days * DETOX_BOTTLES_PER_DAY} chai</span>
-                  <strong>{packageOption.price.toLocaleString("vi-VN")}đ</strong>
+                  <strong>{formatVnd(packageOption.price)}</strong>
                 </label>
               ))}
             </fieldset>
@@ -212,28 +226,22 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
 
     <section>
       <h2>Combo & quà tặng</h2>
-      <div id="combo-groups">
-        <p class="loading">Đang tải...</p>
-      </div>
+      <div id="combo-groups" set:html={catalog.comboGroups} />
     </section>
 
     <section id="combo">
       <h2>5 Set Detox tự nhiên</h2>
-      <div class="grid" id="set-grid">
-        <p class="loading">Đang tải...</p>
-      </div>
+      <div class="grid" id="set-grid" set:html={catalog.sets} />
     </section>
 
-    <section id="subscription" hidden>
+    <section id="subscription" hidden={!catalog.subscription}>
       <h2>🔄 Combo thuê bao — giao định kỳ</h2>
-      <div id="subscription-groups"></div>
+      <div id="subscription-groups" set:html={catalog.subscription} />
     </section>
 
     <section>
       <h2>Đồ uống lẻ</h2>
-      <div class="grid" id="single-grid">
-        <p class="loading">Đang tải sản phẩm...</p>
-      </div>
+      <div class="grid" id="single-grid" set:html={catalog.singles} />
     </section>
 
     <section class="bottle-compare">
@@ -262,14 +270,14 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
       <details>
         <summary>🔄 CHÍNH SÁCH ĐỔI VỊ</summary>
         <p>Bạn muốn thay đổi hương vị cho đợt giao hàng tiếp theo?</p>
-        <p>Nhắn tin cho GỪNG qua <a href="https://zalo.me/0888267009" target="_blank" rel="noopener">Zalo</a> hoặc <a href="https://m.me/gungdetox" target="_blank" rel="noopener">Messenger</a> để được hỗ trợ đổi vị.</p>
+        <p>Nhắn tin cho GỪNG qua <a href={ZALO_URL} target="_blank" rel="noopener">Zalo</a> hoặc <a href={MESSENGER_URL} target="_blank" rel="noopener">Messenger</a> để được hỗ trợ đổi vị.</p>
         <p>Vui lòng cung cấp Tên Facebook và Số điện thoại để tiệm kiểm tra đơn hàng và lịch đổi vị phù hợp.</p>
         <p>💚 GỪNG sẽ hỗ trợ bạn điều chỉnh hương vị theo lịch giao hàng tiếp theo nhé!</p>
       </details>
       <details>
         <summary>🚚 GIAO HÀNG TRỄ GIỜ THÌ SAO?</summary>
         <p>GỪNG luôn cố gắng giao hàng đúng khung giờ đã hẹn.</p>
-        <p>Trong trường hợp phát sinh chậm trễ ngoài dự kiến do thời tiết, giao thông hoặc các yếu tố khách quan, tiệm sẽ chủ động thông báo trước qua <a href="https://zalo.me/0888267009" target="_blank" rel="noopener">Zalo</a> để khách hàng nắm lịch và sắp xếp nhận hàng.</p>
+        <p>Trong trường hợp phát sinh chậm trễ ngoài dự kiến do thời tiết, giao thông hoặc các yếu tố khách quan, tiệm sẽ chủ động thông báo trước qua <a href={ZALO_URL} target="_blank" rel="noopener">Zalo</a> để khách hàng nắm lịch và sắp xếp nhận hàng.</p>
         <p>💚 Mong bạn thông cảm và đồng hành cùng GỪNG nhé!</p>
       </details>
       <details>
@@ -282,53 +290,17 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
     </section>
 
     <section class="office-cta">
-      <p>🏢 Đặt combo cho cả văn phòng/team? <a href="https://zalo.me/0888267009" target="_blank" rel="noopener">Liên hệ tiệm tư vấn ngay</a>.</p>
+      <p>🏢 Đặt combo cho cả văn phòng/team? <a href={ZALO_URL} target="_blank" rel="noopener">Liên hệ tiệm tư vấn ngay</a>.</p>
     </section>
   </main>
 </BaseLayout>
 
 <script>
-  import { escapeHtml as esc } from "../lib/output";
-  import { getAstroScopeHtml } from "../lib/astro-scope";
+  import { loadAllRows } from "../lib/load-rows";
   import { supabase } from "../lib/supabase";
-  import { detoxPackages } from "../lib/detox-packages";
-  import {
-    productCardHtml,
-    comboCardHtml,
-    comboVariantGroupCardHtml,
-    setDetoxCardHtml,
-    type ProductRow,
-  } from "../lib/templates";
-
-  // Combo giống nhau, chỉ khác số lượng (vd. 3/5/7 chai Sữa hạt) — gộp lại thành 1 card
-  // duy nhất có nút chọn số lượng, thay vì mỗi mức 1 card riêng biệt.
-  const VARIANT_GROUPS: { name: string; slugs: string[]; labels?: string[]; showIndividualCards?: boolean }[] = [
-    {
-      name: "Combo Ginger Shot — Hành trình 4 tháng",
-      slugs: ["combo-3-thang-ginger-shot", "combo-2-thang-dau-ginger-shot", "combo-2-thang-sau-ginger-shot"],
-      labels: ["4 tháng — Cam + Xanh + Đỏ + Thơm (112 chai)", "2 tháng đầu — Cam + Xanh (56 chai)", "2 tháng sau — Đỏ + Thơm (56 chai)"],
-      showIndividualCards: true,
-    },
-    {
-      name: "Combo Sữa hạt",
-      slugs: ["combo-3-chai-sua-hat", "combo-5-chai-sua-hat", "combo-7-chai-sua-hat"],
-    },
-  ];
-
-  // Combo type gồm nhiều loại rất khác nhau (combo thuê bao định kỳ, set quà tặng 1 lần,
-  // lốc nhiều lon mua 1 lần) — trước đây dồn chung 1 lưới trông lộn xộn vì không cùng bản
-  // chất. Phân loại lại theo category/slug để hiện thành 3 nhóm riêng, có tiêu đề rõ ràng.
-  function comboSubgroup(p: ProductRow): "subscription" | "gift" | "loc" {
-    if (p.category === "qua-tang") return "gift";
-    if (p.slug.startsWith("combo-loc-")) return "loc";
-    return "subscription";
-  }
-
-  const COMBO_SUBGROUPS: { key: "subscription" | "gift" | "loc"; title: string }[] = [
-    { key: "gift", title: "🎁 Set quà tặng" },
-    { key: "subscription", title: "🔄 Combo thuê bao — giao định kỳ" },
-    { key: "loc", title: "🍹 Lốc nhiều lon — mua 1 lần" },
-  ];
+  import { renderCatalogHtml } from "../lib/product-catalog";
+  import { formatPrice } from "../lib/money";
+  import { SITE_ORIGIN, type ProductRow } from "../lib/templates";
 
   const singleGrid = document.getElementById("single-grid")!;
   const setGrid = document.getElementById("set-grid")!;
@@ -337,69 +309,17 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
   const subscriptionGroupsEl = document.getElementById("subscription-groups")!;
   const chips = document.querySelectorAll<HTMLButtonElement>(".chip");
 
-  // Astro chỉ áp CSS scoped (data-astro-cid-*) cho phần tử render lúc build; các
-  // div "combo-subgroup"/"grid" tạo bằng innerHTML ở JS phải tự gắn thêm attribute
-  // này thì .grid{display:grid} mới nhận diện được — nếu không, card sẽ xếp chồng
-  // dọc từng cái một thay vì chia lưới nhiều cột (đã gặp đúng lỗi này ở nơi khác).
-  const cid = getAstroScopeHtml(singleGrid);
-
-  let allProducts: ProductRow[] = [];
-  const detoxPackageSlugs = new Set(detoxPackages.map((packageOption) => packageOption.slug));
+  let allProducts = JSON.parse(document.getElementById("build-products")!.textContent ?? "[]") as ProductRow[];
+  let activeFilter = "all";
 
   function render(products: ProductRow[], filter = "all") {
-    const singles = products.filter((p) => p.type === "single");
-    const sets = products
-      .filter((p) => p.type === "set")
-      ;
-    const combos = products.filter((p) => p.type === "combo" && !detoxPackageSlugs.has(p.slug));
-
-    singleGrid.innerHTML = singles.length
-      ? singles.map(productCardHtml).join("")
-      : "<p>Chưa có sản phẩm.</p>";
-
-    setGrid.innerHTML = sets.length
-      ? sets.map((p, i) => setDetoxCardHtml(p, i + 1)).join("")
-      : "<p>Chưa có sản phẩm.</p>";
-
-    // Tách các combo thuộc 1 nhóm variant ra gộp thành 1 card, phần còn lại vẫn hiện riêng lẻ như cũ
-    const groupedSlugs = new Set(VARIANT_GROUPS.filter((g) => !g.showIndividualCards).flatMap((g) => g.slugs));
-    const ungroupedCombos = combos.filter((p) => !groupedSlugs.has(p.slug));
-
-    if (!combos.length) {
-      comboGroupsEl.innerHTML = "<p>Chưa có sản phẩm.</p>";
-    } else {
-      comboGroupsEl.innerHTML = COMBO_SUBGROUPS.map(({ key, title }) => {
-        let cardsHtml = ungroupedCombos.filter((p) => comboSubgroup(p) === key).map(comboCardHtml).join("");
-        // Nhóm variant (Combo Sữa hạt) luôn thuộc "combo thuê bao"
-        if (key === "subscription") {
-          cardsHtml =
-            VARIANT_GROUPS.map((g) => {
-              const variants = g.slugs
-                .map((slug) => combos.find((p) => p.slug === slug))
-                .filter((p): p is ProductRow => Boolean(p));
-              const labels = g.labels ? variants.map((p) => g.labels![g.slugs.indexOf(p.slug)]) : undefined;
-              return variants.length ? comboVariantGroupCardHtml(g.name, variants, labels) : "";
-            }).join("") + cardsHtml;
-        }
-        if (!cardsHtml) return "";
-        return `<div class="combo-subgroup" data-combo-subgroup="${key}"${cid}><h3${cid}>${title}</h3><div class="grid"${cid}>${cardsHtml}</div></div>`;
-      }).join("");
-    }
-
-    moveSubscriptionGroup(filter);
+    const catalog = renderCatalogHtml(products, filter);
+    singleGrid.innerHTML = catalog.singles;
+    setGrid.innerHTML = catalog.sets;
+    comboGroupsEl.innerHTML = catalog.comboGroups;
+    subscriptionGroupsEl.innerHTML = catalog.subscription;
+    subscriptionSection.hidden = !catalog.subscription;
     bindVariantGroups();
-  }
-
-  function moveSubscriptionGroup(filter: string) {
-    subscriptionSection.hidden = true;
-    subscriptionGroupsEl.replaceChildren();
-    if (filter !== "all") return;
-    const group = comboGroupsEl.querySelector<HTMLElement>('[data-combo-subgroup="subscription"]');
-    const grid = group?.querySelector<HTMLElement>(".grid");
-    if (!group || !grid) return;
-    subscriptionGroupsEl.replaceChildren(grid);
-    group.remove();
-    subscriptionSection.hidden = false;
   }
 
   function bindVariantGroups() {
@@ -420,13 +340,13 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
       function applyVariant(i: number) {
         const v = variants[i];
         if (!v) return;
-        priceEl.textContent = v.price != null ? `${v.price.toLocaleString("vi-VN")}đ` : "Đang cập nhật giá";
+        priceEl.textContent = formatPrice(v.price);
         ctaEl.href = `/dat-hang?product=${encodeURIComponent(v.slug)}`;
         linkEl.href = `/san-pham/${encodeURIComponent(v.slug)}`;
         if (shareEl) {
           // Domain cố định, không dùng location.origin — xem comment SITE_ORIGIN trong templates.ts
           // ShareModal reads data-share-url from the trigger button.
-          shareEl.dataset.shareUrl = `https://gungdetox.com/san-pham/${encodeURIComponent(v.slug)}`;
+          shareEl.dataset.shareUrl = `${SITE_ORIGIN}/san-pham/${encodeURIComponent(v.slug)}`;
         }
         if (imgEl && v.image) imgEl.src = v.image;
       }
@@ -441,6 +361,7 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
     document.querySelectorAll<HTMLElement>("[data-intro]").forEach((intro) => {
       intro.hidden = intro.dataset.intro !== filter;
     });
+    activeFilter = filter;
     if (filter === "all" || filter === "combo") {
       render(allProducts, filter);
       return;
@@ -454,29 +375,36 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
 
   chips.forEach((chip) => {
     chip.addEventListener("click", () => {
-      chips.forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
+      chips.forEach((c) => {
+        c.classList.toggle("active", c === chip);
+        c.setAttribute("aria-pressed", String(c === chip));
+      });
       applyFilter(chip.dataset.filter ?? "all");
     });
   });
 
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .order("sort_order", { ascending: true });
+  // Build-time cards work before the refresh finishes, and stay if it fails.
+  bindVariantGroups();
 
-  if (error) {
-    singleGrid.innerHTML = `<p class="error">Không tải được sản phẩm: ${esc(error.message)}</p>`;
-  } else {
-    allProducts = data ?? [];
-    const requestedCategory = new URLSearchParams(location.search).get("category");
-    const initialChip = Array.from(chips).find((chip) => chip.dataset.filter === requestedCategory);
-    if (initialChip) {
-      initialChip.click();
-      if (location.hash === "#detox-packages") document.getElementById("detox-packages")?.scrollIntoView();
-    } else {
-      render(allProducts);
+  const requestedCategory = new URLSearchParams(location.search).get("category");
+  const initialChip = Array.from(chips).find((chip) => chip.dataset.filter === requestedCategory);
+  if (initialChip) {
+    initialChip.click();
+    if (location.hash === "#detox-packages") document.getElementById("detox-packages")?.scrollIntoView();
+  }
+
+  try {
+    // Same query as the build, so unchanged data compares equal.
+    const freshProducts = await loadAllRows<ProductRow>((from, to) =>
+      supabase.from("products").select("*").order("sort_order", { ascending: true }).order("id").range(from, to));
+    // Redrawing resets variant choices and shifts layout, so only redraw when products changed since the build.
+    if (JSON.stringify(freshProducts) !== JSON.stringify(allProducts)) {
+      allProducts = freshProducts;
+      applyFilter(activeFilter);
     }
+  } catch (error) {
+    // Build-time products keep the page and filters working.
+    console.error("Không tải lại được danh sách sản phẩm", { error });
   }
 </script>
 
@@ -754,24 +682,21 @@ import { detoxPackages, DETOX_BOTTLES_PER_DAY, DETOX_PACKAGE_IMAGE } from "../li
     }
   }
 
-  .grid {
+  /* Grids and combo groups are injected as HTML, which carries no Astro scope attribute. */
+  .san-pham-page :global(.grid) {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 1rem;
   }
 
-  .combo-subgroup + .combo-subgroup {
+  .san-pham-page :global(.combo-subgroup + .combo-subgroup) {
     margin-top: 2rem;
   }
 
-  .combo-subgroup h3 {
+  .san-pham-page :global(.combo-subgroup h3) {
     font-size: 1.05rem;
     margin: 0 0 0.9rem;
     color: var(--color-secondary);
-  }
-
-  .loading {
-    color: #6b7280;
   }
 
   .bottle-compare .compare-cols {

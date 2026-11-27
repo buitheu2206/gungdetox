@@ -3,10 +3,17 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import AdminLogin from "../../components/AdminLogin.astro";
 import ImageUpload from "../../components/ImageUpload.astro";
 import CustomInput from "../../components/CustomInput.astro";
+
+// Quill loads from npm on jsDelivr (cdn.quilljs.com only redirects there), pinned by
+// integrity hash; its editor writes style attributes into the content it edits.
+const QUILL_CDN = "https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/";
+Astro.csp?.insertScriptResource(QUILL_CDN);
+Astro.csp?.insertStyleResource(QUILL_CDN);
+Astro.csp?.insertStyleResource({ resource: "'unsafe-inline'", kind: "attribute" });
 ---
 
 <BaseLayout title="Quản trị blog — GỪNG DETOX">
-  <link href="https://cdn.quilljs.com/2.0.3/quill.snow.css" rel="stylesheet" />
+  <link href={`${QUILL_CDN}quill.snow.css`} rel="stylesheet" integrity="sha384-ecIckRi4QlKYya/FQUbBUjS4qp65jF/J87Guw5uzTbO1C1Jfa/6kYmd6dXUF6D7i" crossorigin="anonymous" />
   <main class="admin-page">
     <AdminLogin>
       <h1>Quản trị Blog</h1>
@@ -61,11 +68,12 @@ import CustomInput from "../../components/CustomInput.astro";
   </main>
 </BaseLayout>
 
-<script is:inline src="https://cdn.quilljs.com/2.0.3/quill.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js" integrity="sha384-utBUCeG4SYaCm4m7GQZYr8Hy8Fpy3V4KGjBZaf4WTKOcwhCYpt/0PfeEe3HNlwx8" crossorigin="anonymous"></script>
 
 <script>
   import { initContentForm } from "../../lib/content-form";
   import { escapeHtml as esc } from "../../lib/output";
+  import { formatDate } from "../../lib/local-date";
   import { deleteContentWithImages } from "../../lib/delete-content";
   import { initGalleryPreview } from "../../lib/gallery-preview";
   import { uploadContentImages } from "../../lib/content-images";
@@ -87,7 +95,7 @@ import CustomInput from "../../components/CustomInput.astro";
   const mainImagePreview = document.getElementById("main-image-preview") as HTMLDivElement;
   const galleryInput = document.getElementById("f-gallery") as HTMLInputElement;
 
-  // Quill (rich-text editor) nạp qua <script src="cdn.quilljs.com"> ở global
+  // Quill (rich-text editor) nạp qua <script src="cdn.jsdelivr.net"> ở global
   // window.Quill — xem hướng dẫn thêm 1 dòng trống giữa đoạn không còn áp dụng
   // nữa vì giờ lưu HTML thật, enter 1 lần cũng tự xuống dòng/đoạn đúng ý.
   const quill = new window.Quill("#f-body-editor", {
@@ -155,7 +163,7 @@ import CustomInput from "../../components/CustomInput.astro";
       <tr>
         <td>${esc(p.title)}</td>
         <td>${esc(p.tag ?? "")}</td>
-        <td>${new Date(p.published_at ?? "").toLocaleDateString("vi-VN")}</td>
+        <td>${formatDate(p.published_at ?? "")}</td>
         <td>
           <button class="edit-btn" data-id="${esc(p.id)}">Sửa</button>
           <button class="delete-btn" data-id="${esc(p.id)}">Xoá</button>

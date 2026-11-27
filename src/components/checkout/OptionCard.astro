@@ -1,0 +1,93 @@
+---
+// Radio choice shown as a card (delivery slot, payment method). Inside an `.option-grid`
+// the cards stack as rows on phones.
+interface Props {
+  name: string;
+  value: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+  checked?: boolean;
+  required?: boolean;
+}
+
+const { name, value, icon, title, subtitle, checked = false, required = false } = Astro.props;
+---
+
+<label class="option-card">
+  <input type="radio" name={name} value={value} checked={checked} required={required} />
+  <span class="option-icon">{icon}</span>
+  <span class="option-text">
+    <span class="option-title">{title}</span>
+    <span class="option-subtitle">{subtitle}</span>
+  </span>
+</label>
+
+<style>
+  .option-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.9rem 0.5rem;
+    border: 1.5px solid #e2ddd0;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .option-card:hover {
+    border-color: var(--color-primary);
+  }
+
+  .option-card input {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    margin: 0;
+    accent-color: var(--color-primary);
+  }
+
+  .option-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .option-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .option-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--color-primary-dark, var(--color-primary));
+  }
+
+  .option-subtitle {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .option-card:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-bg-alt);
+    box-shadow: 0 0 0 1.5px var(--color-primary);
+  }
+
+  @media (max-width: 480px) {
+    :global(.option-grid) .option-card {
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 0.7rem 0.9rem;
+    }
+  }
+</style>

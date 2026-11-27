@@ -1,5 +1,6 @@
 // Render dynamic rows and bind payment/status controls without owning list filtering.
 import { escapeHtml as esc } from "../output";
+import { formatDate, formatTime } from "../local-date";
 import { getAstroScopeHtml } from "../astro-scope";
 import { supabase } from "../supabase";
 import { orderCode, type ProductRow } from "../templates";
@@ -70,7 +71,7 @@ function orderRowHtml(o: OrderRow, context: TableContext) {
   return `
 <tr data-id="${esc(o.id)}"${cid}>
   <td class="code"${cid}><a href="/don-hang/${encodeURIComponent(orderCode(o.phone, o.id))}"${cid}>${orderCode(o.phone, o.id)}</a></td>
-  <td${cid}>${new Date(o.created_at).toLocaleDateString("vi-VN")}<br${cid} />${new Date(o.created_at).toLocaleTimeString("vi-VN")}</td>
+  <td${cid}>${formatDate(o.created_at)}<br${cid} />${formatTime(o.created_at)}</td>
   <td class="customer-cell"${cid}>${esc(o.customer_name)} ${customerBadge}</td>
   <td${cid}>${esc(o.phone)}</td>
   <td class="address-cell"${cid}>${esc(o.address)}, ${esc(o.district)}</td>

@@ -110,6 +110,7 @@ import ImageUpload from "../../components/ImageUpload.astro";
 <script>
   import { initContentForm } from "../../lib/content-form";
   import type { ProductRow } from "../../lib/templates";
+  import { formatVnd } from "../../lib/money";
   type AdminProduct = ProductRow & { id: string };
   import { escapeHtml as esc, safeMediaUrl } from "../../lib/output";
   import { deleteContentWithImages } from "../../lib/delete-content";
@@ -218,7 +219,7 @@ import ImageUpload from "../../components/ImageUpload.astro";
         <td${cid}>${p.image_url ? `<img class="row-thumb" src="${esc(safeMediaUrl(p.image_url))}" alt=""${cid} />` : `<span class="row-thumb row-thumb-empty"${cid}>🫚</span>`}</td>
         <td${cid}>${esc(p.name)}</td>
         <td${cid}><span class="type-pill type-pill-${esc(p.type)}"${cid}>${esc(p.type)}</span></td>
-        <td class="${price ? "" : "price-pending"}"${cid}>${price ? `${price.toLocaleString("vi-VN")}đ` : "Đang cập nhật"}</td>
+        <td class="${price ? "" : "price-pending"}"${cid}>${price ? formatVnd(price) : "Đang cập nhật"}</td>
         <td class="actions-cell"${cid}>
           <button class="edit-btn" data-id="${esc(p.id)}"${cid}>Sửa</button>
           <button class="delete-btn" data-id="${esc(p.id)}"${cid}>Xoá</button>

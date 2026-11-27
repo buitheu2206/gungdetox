@@ -1,3 +1,4 @@
+import { orderCode } from "../_shared/order-code.ts";
 import { getOrderDelivery, type DeliveryFields } from "../_shared/order-delivery.ts";
 // Server-only notification handler; recipients always come from configuration.
 interface NotificationConfig {
@@ -120,7 +121,7 @@ function buildEmail(order: Order, config: NotificationConfig, names: Map<string,
   if (recipients.some((email) => !EMAIL_PATTERN.test(email))) {
     throw new Error("Set ORDER_NOTIFICATION_TO to valid comma-separated email addresses.");
   }
-  const code = `${order.phone.replace(/\D/g, "").slice(-6)}-${order.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+  const code = orderCode(order.phone, order.id);
   const deliveryTime = getOrderDelivery(order).schedule;
   const details = {
     customerName: order.customer_name,

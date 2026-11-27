@@ -1,0 +1,80 @@
+---
+// Checkout progress: the page script marks steps `active`/`done` through #steps-indicator li.
+const STEPS = ["Sản phẩm", "Tuỳ chọn", "Giao hàng", "Xác nhận", "Thanh toán"];
+---
+
+<ol class="steps-indicator" id="steps-indicator">
+  {STEPS.map((label, index) => (
+    <li data-step={index + 1} class:list={[{ active: index === 0 }]} aria-current={index === 0 ? "step" : undefined}>
+      <span class="step-badge">{index + 1}</span>
+      <span class="step-label">{label}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .steps-indicator {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0;
+    font-size: 0.8rem;
+  }
+
+  .steps-indicator::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 6%;
+    right: 6%;
+    height: 2px;
+    background: var(--color-bg-alt);
+    z-index: 0;
+  }
+
+  .steps-indicator li {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    color: #9ca3af;
+  }
+
+  .step-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: 2px solid var(--color-bg-alt);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #9ca3af;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .steps-indicator li.done .step-badge {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  .steps-indicator li.active .step-badge {
+    border-color: var(--color-primary);
+    background: #fff;
+    color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  }
+
+  .steps-indicator li.active .step-label {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+// Copies its data-copy value; pages may set data-copy later from script (e.g. once an order code exists).
+interface Props {
+  id?: string;
+  text?: string;
+  label?: string;
+}
+
+const { id, text, label = "Sao chép" } = Astro.props;
+---
+
+<button type="button" class="copy-btn" id={id} data-copy={text} data-copy-button>{label}</button>
+
+<script>
+  const COPIED_LABEL = "Đã sao chép ✓";
+  const RESET_DELAY_MS = 1500;
+
+  // Delegated, so buttons rendered or relabelled after load work too.
+  document.addEventListener("click", async (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-copy-button]");
+    if (!button || button.classList.contains("copied")) return;
+    const text = button.dataset.copy ?? "";
+    const original = button.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      alert("Không sao chép được, vui lòng copy thủ công: " + text);
+      return;
+    }
+    button.textContent = COPIED_LABEL;
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.textContent = original;
+      button.classList.remove("copied");
+    }, RESET_DELAY_MS);
+  });
+</script>
+
+<style>
+  .copy-btn {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-primary);
+    background: #fff;
+    color: var(--color-primary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .copy-btn.copied {
+    background: var(--color-primary);
+    color: #fff;
+  }
+</style>

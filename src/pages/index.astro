@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import SocialIcon from "../components/SocialIcon.astro";
 import PurchaseLink from "../components/PurchaseLink.astro";
 import FermentedOrderPicker from "../components/FermentedOrderPicker.astro";
+import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL } from "../lib/shop-contact";
 
 const shopPhotos = [
   { name: "quay-tiem-gung", width: 960, height: 1280, caption: "Một góc tiệm GỪNG", alt: "Quầy tiệm với đồ uống, trái cây và gừng tươi" },
@@ -42,7 +43,7 @@ const shopPhotos = [
           </div>
         </div>
         <div class="hero-photo">
-          <img src="/images/hero/mother-daughter.webp" alt="Hai mẹ con cùng uống GỪNG DETOX" />
+          <img src="/images/hero/mother-daughter.webp" alt="Hai mẹ con cùng uống GỪNG DETOX" width="1402" height="1122" fetchpriority="high" />
         </div>
       </div>
     </section>
@@ -66,17 +67,17 @@ const shopPhotos = [
     </section>
 
     <section class="set-detox-promo">
-      <img src="/images/brand/cover-5-set-detox.jpg" alt="5 Set Detox Tự Nhiên" />
+      <img src="/images/brand/cover-5-set-detox.jpg" alt="5 Set Detox Tự Nhiên" width="1536" height="1024" loading="lazy" />
       <div class="promo-text">
         <p class="eyebrow eyebrow-purple">🎁 Ưu đãi trọn set</p>
         <h2>Chọn set phù hợp với mục tiêu của bạn</h2>
         <p>Giao 7 chai thủy tinh — thanh lọc cơ thể — tươi sạch mỗi ngày.</p>
         <ul class="set-legend">
-          <li><span class="dot" style="background:var(--c-green)"></span>Xanh Thanh Lọc</li>
-          <li><span class="dot" style="background:var(--c-yellow)"></span>Ginger Thơm Tái Tạo</li>
-          <li><span class="dot" style="background:var(--c-red)"></span>Đỏ Giảm Cân</li>
-          <li><span class="dot" style="background:var(--c-orange)"></span>Ginger Cam Tiêu Hóa Tốt</li>
-          <li><span class="dot" style="background:var(--c-purple)"></span>Mix Cân Bằng</li>
+          <li><span class="dot dot-green"></span>Xanh Thanh Lọc</li>
+          <li><span class="dot dot-yellow"></span>Ginger Thơm Tái Tạo</li>
+          <li><span class="dot dot-red"></span>Đỏ Giảm Cân</li>
+          <li><span class="dot dot-orange"></span>Ginger Cam Tiêu Hóa Tốt</li>
+          <li><span class="dot dot-purple"></span>Mix Cân Bằng</li>
         </ul>
         <a class="btn-primary" href="/san-pham#combo">Xem các gói</a>
       </div>
@@ -185,6 +186,8 @@ const shopPhotos = [
       <img
         class="quality-infographic"
         src="/images/homepage/ginger-shot-quality-check.webp"
+        width="1254"
+        height="1254"
         alt="8 dấu hiệu nhận biết Ginger Shot còn dùng tốt hay đã hỏng"
         loading="lazy"
       />
@@ -270,8 +273,8 @@ const shopPhotos = [
 
     <section class="quick-contact">
       <p>📍 60M Nguyễn Thông, Q.3 · Nguyễn Hữu Cảnh, Bình Thạnh — TP.HCM</p>
-      <p>📞 0888 267 009</p>
-      <a class="btn-primary" href="https://zalo.me/0888267009" target="_blank" rel="noopener">
+      <p>📞 <a href={SHOP_TEL_URL}>{SHOP_PHONE_DISPLAY}</a></p>
+      <a class="btn-primary" href={ZALO_URL} target="_blank" rel="noopener">
         Chat Zalo
       </a>
       <PurchaseLink />
@@ -341,6 +344,7 @@ const shopPhotos = [
 
   .hero-photo img {
     width: 100%;
+    height: auto;
     aspect-ratio: 4 / 3;
     object-fit: contain;
     background: var(--color-bg-warm);
@@ -693,6 +697,7 @@ const shopPhotos = [
     display: block;
     width: 100%;
     max-width: 640px;
+    height: auto;
     margin: 1.2rem auto 0;
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
@@ -880,6 +885,7 @@ const shopPhotos = [
 
   .set-detox-promo img {
     width: 100%;
+    height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
     display: block;
@@ -916,6 +922,27 @@ const shopPhotos = [
     height: 10px;
     border-radius: 50%;
     flex-shrink: 0;
+  }
+
+  /* Classes, not style attributes: the CSP blocks inline style attributes. */
+  .dot-green {
+    background: var(--c-green);
+  }
+
+  .dot-yellow {
+    background: var(--c-yellow);
+  }
+
+  .dot-red {
+    background: var(--c-red);
+  }
+
+  .dot-orange {
+    background: var(--c-orange);
+  }
+
+  .dot-purple {
+    background: var(--c-purple);
   }
 
   @media (max-width: 700px) {

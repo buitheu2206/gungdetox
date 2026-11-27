@@ -32,8 +32,10 @@ nextPage.addEventListener("click", () => { currentPage++; loadOrderPage(); });
 
 statusChips.forEach((chip) => {
   chip.addEventListener("click", () => {
-    statusChips.forEach((c) => c.classList.remove("active"));
-    chip.classList.add("active");
+    statusChips.forEach((c) => {
+      c.classList.toggle("active", c === chip);
+      c.setAttribute("aria-pressed", String(c === chip));
+    });
     activeStatus = chip.dataset.status ?? "all";
     currentPage = 0;
     loadOrderPage();

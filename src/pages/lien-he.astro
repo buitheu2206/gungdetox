@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { MESSENGER_URL, SHOP_PHONE_DISPLAY, SHOP_PHONE_E164, ZALO_URL, ZALO_QR_IMAGE } from "../lib/shop-contact";
+import { SITE_ORIGIN } from "../lib/templates";
 
 const locations = [
   {
@@ -17,9 +19,9 @@ const jsonLd = locations.map((loc) => ({
   "@type": "LocalBusiness",
   name: loc.name,
   address: loc.address,
-  telephone: "+84888267009",
+  telephone: SHOP_PHONE_E164,
   openingHours: "Mo-Su 07:00-22:00",
-  url: "https://gungdetox.com",
+  url: SITE_ORIGIN,
 }));
 ---
 
@@ -65,7 +67,7 @@ const jsonLd = locations.map((loc) => ({
 
       <div>
         <h3>Liên hệ</h3>
-        <p>📞 Hotline/Zalo: <a href="https://zalo.me/0888267009" target="_blank" rel="noopener">0888 267 009</a></p>
+        <p>📞 Hotline/Zalo: <a href={ZALO_URL} target="_blank" rel="noopener">{SHOP_PHONE_DISPLAY}</a></p>
         <p>✉️ Email: gingera.ltd@gmail.com</p>
       </div>
 
@@ -85,7 +87,7 @@ const jsonLd = locations.map((loc) => ({
     <section class="zalo-qr">
       <img
         class="qr-code"
-        src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fzalo.me%2F0888267009"
+        src={ZALO_QR_IMAGE}
         alt="Mã QR kết bạn Zalo GỪNG DETOX"
         width="160"
         height="160"
@@ -98,10 +100,10 @@ const jsonLd = locations.map((loc) => ({
     </section>
 
     <section class="cta-row">
-      <a class="btn-zalo" href="https://zalo.me/0888267009" target="_blank" rel="noopener">
+      <a class="btn-zalo" href={ZALO_URL} target="_blank" rel="noopener">
         Chat Zalo
       </a>
-      <a class="btn-messenger" href="https://m.me/gungdetox" target="_blank" rel="noopener">
+      <a class="btn-messenger" href={MESSENGER_URL} target="_blank" rel="noopener">
         Nhắn Messenger
       </a>
     </section>

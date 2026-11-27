@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PurchaseLink from "../components/PurchaseLink.astro";
+import { ZALO_URL } from "../lib/shop-contact";
 ---
 
 <BaseLayout
@@ -16,7 +17,7 @@ import PurchaseLink from "../components/PurchaseLink.astro";
       <h2>Ứng tuyển qua Zalo</h2>
       <p>Nhắn GỪNG qua Zalo để tìm hiểu vị trí đang tuyển, công việc và thời gian làm việc phù hợp.</p>
       <p>Bạn có thể giới thiệu ngắn về bản thân và thời gian có thể làm việc để tiệm hỗ trợ trao đổi.</p>
-      <PurchaseLink href="https://zalo.me/0888267009" label="Ứng tuyển qua Zalo" />
+      <PurchaseLink href={ZALO_URL} label="Ứng tuyển qua Zalo" />
     </section>
   </main>
 </BaseLayout>
