@@ -1,4 +1,5 @@
 ---
+import { Font } from "astro:assets";
 import "../styles/global.css";
 import "../styles/cards.css";
 import Header from "../components/Header.astro";
@@ -59,12 +60,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&subset=vietnamese&display=swap"
-      rel="stylesheet"
-    />
+    <Font cssVariable="--font-be-vietnam-pro" preload={[{ subset: "latin", weight: "400" }, { subset: "vietnamese", weight: "400" }]} />
   </head>
   <body>
     <Header />

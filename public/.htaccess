@@ -5,3 +5,12 @@
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^don-hang/[^/]+/?$ don-hang/index.html [L]
 </IfModule>
+
+# Hosting already sends HSTS, nosniff, X-Frame-Options and Referrer-Policy; the CSP is a <meta> tag built by Astro.
+<IfModule mod_headers.c>
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # Astro names its JS/CSS ([name].[8-char hash]) and fonts (16-hex hash) by content: a new build means a new URL.
+  <FilesMatch "\.[A-Za-z0-9_-]{8}\.(js|css)$|^[0-9a-f]{16}\.woff2$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

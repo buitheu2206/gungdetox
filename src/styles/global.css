@@ -18,8 +18,8 @@
   --color-text: #2a2a2a;
   --color-text-muted: #6b6558;
 
-  --font-display: "Be Vietnam Pro", sans-serif;
-  --font-body: "Be Vietnam Pro", sans-serif;
+  --font-display: var(--font-be-vietnam-pro);
+  --font-body: var(--font-be-vietnam-pro);
 
   --radius-sm: 8px;
   --radius-md: 14px;
