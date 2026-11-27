@@ -42,7 +42,7 @@ import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL, ZALO_QR_IMAGE } from "../li
             Chọn sản phẩm
             <CustomSelect id="product-select" />
           </label>
-          <CustomInput label="Số lượng" type="number" id="quantity" min="1" value="1" />
+          <CustomInput label="Số lượng" type="number" id="quantity" min="1" step="1" value="1" />
           <button type="button" id="add-to-cart" class="add-cart-btn">+ Thêm vào giỏ hàng</button>
         </div>
 
@@ -108,7 +108,7 @@ import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL, ZALO_QR_IMAGE } from "../li
               <option value={OUTSIDE_DELIVERY_AREA}>Khác (ngoài khu vực giao chuẩn)</option>
             </CustomSelect>
           </label>
-          <CustomInput label="Số chai cũ muốn trả (nếu có)" type="number" id="bottles-returned" min="0" value="0" />
+          <CustomInput label="Số chai cũ muốn trả (nếu có)" type="number" id="bottles-returned" min="0" step="1" value="0" />
         </div>
         <p id="district-warning" class="warning" hidden>
           ⚠️ Ngoài khu vực giao hàng chuẩn — vui lòng <a href={ZALO_URL} target="_blank" rel="noopener">liên hệ tiệm qua Zalo</a> để được tư vấn trước khi đặt.
@@ -211,11 +211,7 @@ import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL, ZALO_QR_IMAGE } from "../li
   import { localDateValue } from "../lib/local-date";
   import { formatPrice } from "../lib/money";
   import { buildZaloOrderMessage, deliverySlotLabel, formatDeliveryDate, OUTSIDE_DELIVERY_AREA } from "../lib/checkout-delivery";
-
-  interface CartItem {
-    slug: string;
-    quantity: number;
-  }
+  import { addCartItem, changeCartQuantity, removeCartItem, type CartItem } from "../lib/cart";
 
   let products: ProductRow[] = [];
   let cart: CartItem[] = [];
@@ -290,7 +286,7 @@ import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL, ZALO_QR_IMAGE } from "../li
     cartEmptyHint.hidden = cart.length > 0;
     step1Next.hidden = cart.length === 0;
 
-    cartList.innerHTML = cart
+    const rows = cart
       .map((item, index) => {
         const p = findProduct(item.slug);
         if (!p) return "";
@@ -307,56 +303,38 @@ import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL, ZALO_QR_IMAGE } from "../li
               <span class="cart-item-price"${cid}>${priceLabel}</span>
             </div>
             <div class="qty-stepper"${cid}>
-              <button type="button" class="qty-btn qty-decrease" data-index="${index}"${cid} aria-label="Giảm số lượng">−</button>
+              <button type="button" class="qty-btn qty-decrease" data-index="${index}" data-action="decrease"${cid} aria-label="Giảm số lượng">−</button>
               <span class="qty-value"${cid}>${item.quantity}</span>
-              <button type="button" class="qty-btn qty-increase" data-index="${index}"${cid} aria-label="Tăng số lượng">+</button>
+              <button type="button" class="qty-btn qty-increase" data-index="${index}" data-action="increase"${cid} aria-label="Tăng số lượng">+</button>
             </div>
-            <button type="button" class="remove-item" data-index="${index}"${cid} aria-label="Xoá khỏi giỏ">🗑</button>
+            <button type="button" class="remove-item" data-index="${index}" data-action="remove"${cid} aria-label="Xoá khỏi giỏ">🗑</button>
           </div>
         `;
       })
       .join("");
-
-    if (cart.length > 0) {
-      const total = cartTotal();
-      cartList.innerHTML += `<div class="cart-total"${cid}>Tổng tạm tính <strong${cid}>${formatPrice(total)}</strong></div>`;
-    }
-
-    cartList.querySelectorAll<HTMLButtonElement>(".remove-item").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const index = Number(btn.dataset.index);
-        cart = cart.filter((_, i) => i !== index);
-        renderCart();
-      });
-    });
-
-    cartList.querySelectorAll<HTMLButtonElement>(".qty-decrease").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const index = Number(btn.dataset.index);
-        if (cart[index].quantity > 1) cart[index].quantity -= 1;
-        else cart = cart.filter((_, i) => i !== index);
-        renderCart();
-      });
-    });
-
-    cartList.querySelectorAll<HTMLButtonElement>(".qty-increase").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const index = Number(btn.dataset.index);
-        cart[index].quantity += 1;
-        renderCart();
-      });
-    });
+    const totalRow = cart.length > 0
+      ? `<div class="cart-total"${cid}>Tổng tạm tính <strong${cid}>${formatPrice(cartTotal())}</strong></div>`
+      : "";
+    cartList.innerHTML = rows + totalRow;
   }
+
+  // One delegated listener survives every re-render of the cart rows.
+  cartList.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-action]");
+    if (!button) return;
+    const index = Number(button.dataset.index);
+    if (button.dataset.action === "remove") cart = removeCartItem(cart, index);
+    else cart = changeCartQuantity(cart, index, button.dataset.action === "increase" ? 1 : -1);
+    renderCart();
+  });
 
   // Thêm trùng sản phẩm sẽ cộng dồn số lượng vào dòng đã có trong giỏ, không tạo
   // dòng riêng — số lượng từng dòng vẫn chỉnh được trực tiếp qua nút +/-.
   function addToCart() {
     const slug = productSelect.value;
-    const qty = Math.max(1, Number(quantityInput.value) || 1);
-    if (!slug) return;
-    const existing = cart.find((item) => item.slug === slug);
-    if (existing) existing.quantity += qty;
-    else cart.push({ slug, quantity: qty });
+    // min="1" step="1" reject 0, negatives and decimals; checkValidity() shows the inline error.
+    if (!slug || !quantityInput.checkValidity()) return;
+    cart = addCartItem(cart, slug, Number(quantityInput.value));
     renderCart();
     // Trả số lượng về 1 sau khi thêm — tránh giữ lại số lượng cũ khiến lần thêm
     // tiếp theo (kể cả khi đổi sang sản phẩm khác) vô tình cộng nhầm số lượng lớn.
@@ -429,7 +407,7 @@ import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL, ZALO_QR_IMAGE } from "../li
   }
 
   function validateStep3(): boolean {
-    const inputs = ["customer-name", "phone", "address"].map((id) => document.getElementById(id) as HTMLInputElement);
+    const inputs = ["customer-name", "phone", "address", "bottles-returned"].map((id) => document.getElementById(id) as HTMLInputElement);
     inputs.forEach((input) => {
       input.value = input.id === "phone" ? normalizeVietnamesePhone(input.value) : input.value.trim();
     });
@@ -596,7 +574,7 @@ import { SHOP_PHONE_DISPLAY, SHOP_TEL_URL, ZALO_URL, ZALO_QR_IMAGE } from "../li
 
   if (initial) {
     productSelect.value = initial.slug;
-    cart.push(initial);
+    cart = [initial];
   }
   // Refresh the custom label after fetching options and applying the URL selection.
   productSelect.dispatchEvent(new Event("change"));
