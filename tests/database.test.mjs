@@ -73,6 +73,7 @@ async function createMigratedDatabase() {
     "migrations/20261108120000_storage_policies_use_admin_users.sql",
     "migrations/20261108120100_limit_anonymous_order_creation.sql",
     "migrations/20261108120200_admin_order_list_view.sql",
+    "migrations/20261127120000_index_order_receipt_path.sql",
   ]) await database.exec(await readSql(file));
   return database;
 }
@@ -85,6 +86,18 @@ function insertOrder(database, overrides = {}) {
   };
   return database.exec(`insert into public.orders (${Object.keys(columns).join(", ")}) values (${Object.values(columns).join(", ")})`);
 }
+
+test("should index the receipt path expression used by receipt cleanup", async () => {
+  const database = await createMigratedDatabase();
+  try {
+    await database.exec("set enable_seqscan = off");
+    const { rows } = await database.query(
+      "explain select 1 from public.orders saved where coalesce(saved.payment_receipt_path, saved.id::text || '/receipt') = 'x/receipt'");
+    assert.match(rows.map((row) => row["QUERY PLAN"]).join("\n"), /orders_receipt_path_idx/);
+  } finally {
+    await database.close();
+  }
+});
 
 test("should limit storage access to the current admin_users list", async () => {
   const database = await createMigratedDatabase();

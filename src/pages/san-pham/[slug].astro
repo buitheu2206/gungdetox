@@ -92,7 +92,7 @@ const images = [product.image_url, ...(product.gallery_images ?? [])].filter(Boo
           <div class="gallery-thumbs" id="gallery-thumbs">
             {images.map((src, i) => (
               <button class="thumb" data-src={src} class:list={{ active: i === 0 }}>
-                <img src={src} alt="" />
+                <img src={src} alt="" loading="lazy" decoding="async" />
               </button>
             ))}
           </div>

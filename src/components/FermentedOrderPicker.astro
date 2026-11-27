@@ -1,74 +1,72 @@
 ---
 import CustomSelect from "./CustomSelect.astro";
 import CustomInput from "./CustomInput.astro";
+import { getCheckoutProducts } from "../lib/checkout-products";
+import { formatVnd } from "../lib/money";
+import { getProductUnitPrice } from "../lib/order-pricing";
+import { supabase } from "../lib/supabase";
+
+const PACKAGE_IMAGES: Record<string, { src: string; alt: string }> = {
+  "combo-loc-bia-gung": { src: "/images/homepage/bia-gung-noi-bat.webp", alt: "Lốc Bia Gừng 6 lon" },
+  "combo-loc-kombucha-bia-gung": { src: "/images/products/kombucha.webp", alt: "Lốc Kombucha + Bia Gừng 6 lon" },
+};
+
+// Rendered at build so the homepage ships no Supabase client; /dat-hang re-reads price and stock before payment.
+const packages = (await getCheckoutProducts(supabase))
+  .filter((product) => product.slug in PACKAGE_IMAGES)
+  .map((product) => ({ ...product, unitPrice: getProductUnitPrice(product) }))
+  .filter((product): product is typeof product & { unitPrice: number } => product.unitPrice !== null);
+const initialPackage = packages[0];
+const initialImage = PACKAGE_IMAGES[initialPackage?.slug ?? "combo-loc-bia-gung"];
 ---
 
 <div class="drink-picker" id="fermented-order">
-  <img id="fermented-order-image" src="/images/homepage/bia-gung-noi-bat.webp" alt="Lốc Bia Gừng 6 lon" width="1200" height="848" loading="lazy" />
+  <img id="fermented-order-image" src={initialImage.src} alt={initialImage.alt} width="1200" height="848" loading="lazy" />
   <form action="/dat-hang" method="get">
     <p class="eyebrow">🌿 Chọn đồ uống của bạn</p>
     <h3>Đặt Bia Gừng &amp; Kombucha</h3>
     <label for="fermented-product">Sản phẩm · quy cách · đơn giá</label>
     <CustomSelect id="fermented-product" name="product" required>
-      <option value="">Đang tải sản phẩm…</option>
+      {packages.map((product) => (
+        <option value={product.slug} data-price={product.unitPrice}
+          data-image={PACKAGE_IMAGES[product.slug].src} data-alt={PACKAGE_IMAGES[product.slug].alt}>
+          {`${product.name} — ${formatVnd(product.unitPrice)}/lốc`}
+        </option>
+      ))}
     </CustomSelect>
     <CustomInput id="fermented-quantity" name="quantity" label="Số lượng lốc" type="number" min="1" step="1" value="1" required />
-    <p>Tạm tính: <output id="fermented-total" aria-live="polite">Đang tải…</output></p>
-    <p id="fermented-error" role="alert" hidden></p>
-    <button type="submit" id="fermented-buy" disabled>Đặt hàng</button>
+    <p>Tạm tính: <output id="fermented-total" aria-live="polite">{initialPackage ? formatVnd(initialPackage.unitPrice) : "Chưa có giá"}</output></p>
+    <p id="fermented-error" role="alert" hidden={packages.length > 0}>Các lốc Bia Gừng và Kombucha hiện chưa có sẵn.</p>
+    <button type="submit" id="fermented-buy" disabled={!initialPackage}>Đặt hàng</button>
   </form>
 </div>
 
 <script>
-  import { supabase } from "../lib/supabase";
-  import { getCheckoutProducts } from "../lib/checkout-products";
-  import { getProductUnitPrice } from "../lib/order-pricing";
   import { formatVnd } from "../lib/money";
 
   const select = document.getElementById("fermented-product") as HTMLSelectElement;
   const quantity = document.getElementById("fermented-quantity") as HTMLInputElement;
   const total = document.getElementById("fermented-total")!;
   const button = document.getElementById("fermented-buy") as HTMLButtonElement;
-  const errorMessage = document.getElementById("fermented-error")!;
   const image = document.getElementById("fermented-order-image") as HTMLImageElement;
-  const packageImages: Record<string, { src: string; alt: string }> = {
-    "combo-loc-bia-gung": { src: "/images/homepage/bia-gung-noi-bat.webp", alt: "Lốc Bia Gừng 6 lon" },
-    "combo-loc-kombucha-bia-gung": { src: "/images/products/kombucha.webp", alt: "Lốc Kombucha + Bia Gừng 6 lon" },
-  };
 
-  try {
-    const products = (await getCheckoutProducts(supabase)).filter((product) => product.slug in packageImages);
-    if (!products.length) throw new Error("Các lốc Bia Gừng và Kombucha hiện chưa có sẵn.");
-    select.replaceChildren(...products.map((product) => {
-      const price = getProductUnitPrice(product);
-      if (price === null) throw new Error(`Chưa có giá cho ${product.name}.`);
-      return new Option(`${product.name} — ${formatVnd(price)}/lốc`, product.slug);
-    }));
-
-    function updateSelection() {
-      const product = products.find((item) => item.slug === select.value);
-      const price = product ? getProductUnitPrice(product) : null;
-      const count = Number(quantity.value);
-      const valid = price !== null && Number.isSafeInteger(count) && count > 0 && Number.isSafeInteger(price * count);
-      button.disabled = !valid;
-      total.textContent = valid ? formatVnd(price * count) : "Vui lòng chọn sản phẩm và số lượng hợp lệ.";
-      const photo = packageImages[select.value];
-      if (photo) {
-        image.src = photo.src;
-        image.alt = photo.alt;
-      }
+  function updateSelection() {
+    const option = select.selectedOptions[0];
+    const price = Number(option?.dataset.price);
+    const count = Number(quantity.value);
+    const valid = Number.isSafeInteger(price) && Number.isSafeInteger(count) && count > 0 && Number.isSafeInteger(price * count);
+    button.disabled = !valid;
+    total.textContent = valid ? formatVnd(price * count) : "Vui lòng chọn sản phẩm và số lượng hợp lệ.";
+    if (option?.dataset.image) {
+      image.src = option.dataset.image;
+      image.alt = option.dataset.alt ?? "";
     }
-
-    select.addEventListener("change", updateSelection);
-    quantity.addEventListener("input", updateSelection);
-    select.dispatchEvent(new Event("change"));
-  } catch (error) {
-    console.error("Không tải được các lốc đồ uống lên men", { error });
-    errorMessage.textContent = "Không tải được sản phẩm và giá. Vui lòng tải lại trang để thử lại.";
-    errorMessage.hidden = false;
-    total.textContent = "Chưa có giá";
-    button.disabled = true;
   }
+
+  select.addEventListener("change", updateSelection);
+  quantity.addEventListener("input", updateSelection);
+  // Back/forward navigation can restore a different quantity than the built total assumes.
+  updateSelection();
 </script>
 
 <style>

@@ -34,6 +34,8 @@ export function initDetailGallery(gallery: HTMLElement | null, imageId: string) 
       const image = document.createElement("img");
       image.src = src;
       image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
       if (scope) [button, image].forEach((element) => element.setAttribute(scope, ""));
       button.append(image);
       return button;
