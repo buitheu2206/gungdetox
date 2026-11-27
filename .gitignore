@@ -29,9 +29,6 @@ DEPLOY.md
 # jetbrains setting folder
 .idea/
 
-# local verification screenshots (not part of the site)
-.verify/*.png
-
 # Local audit reports
 /reports/
 

@@ -1,4 +1,4 @@
--- Apply after harden-orders.sql. From here on, an order is only ever written once its
+-- Apply after the harden-orders migration (20261014163015). From here on, an order is only ever written once its
 -- payment receipt already exists in storage — abandoning checkout before transferring
 -- leaves no row behind.
 begin;
@@ -23,7 +23,7 @@ $$;
 revoke all on function public.has_payment_receipt(uuid) from public;
 grant execute on function public.has_payment_receipt(uuid) to anon, authenticated;
 
--- Replaces the harden-orders.sql version: the id is now client-chosen (it is the order
+-- Replaces the harden-orders migration's version: the id is now client-chosen (it is the order
 -- code shown to the customer before the order exists), and creation now requires the
 -- receipt to already be in storage. Idempotent, so a retry after a dropped response
 -- returns the existing row instead of erroring or duplicating.

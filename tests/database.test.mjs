@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { platformSchema, readSql } from "./helpers/database.mjs";
+import { HARDEN_ORDERS_SQL, platformSchema, readSql, SECURE_STORAGE_SQL } from "./helpers/database.mjs";
 
 
 test("should bootstrap a fresh database and enforce admin, lookup and order-write boundaries", async () => {
   const database = new PGlite();
   try {
     await database.exec(platformSchema);
-    for (const file of ["schema.sql", "secure-storage-policies.sql", "payment-receipts.sql", "payment-receipt-confirmation.sql", "harden-orders.sql"]) {
+    for (const file of ["schema.sql", SECURE_STORAGE_SQL, "payment-receipts.sql", "payment-receipt-confirmation.sql", HARDEN_ORDERS_SQL]) {
       await database.exec(await readSql(file));
     }
-    // harden-orders.sql must be safe to reapply on its own, before any later migration
+    // The harden-orders migration must be safe to reapply on its own, before any later migration
     // also touches create_order_with_receipt.
-    await database.exec(await readSql("harden-orders.sql"));
+    await database.exec(await readSql(HARDEN_ORDERS_SQL));
     assert.equal((await database.query("select count(*)::int as count from public.admin_users")).rows[0].count, 3);
     // One-time schema change, like payment-receipt-confirmation.sql before it — not meant
-    // to be rerun, so applied once here, after harden-orders.sql's own reapply check.
+    // to be rerun, so applied once here, after the harden-orders migration's own reapply check.
     await database.exec(await readSql("defer-order-until-payment.sql"));
     await database.exec(await readSql("tests/harden-orders.sql"));
     await database.exec(await readSql("migrations/20261020021257_version_payment_receipts.sql"));
@@ -39,7 +39,7 @@ test("should preserve receipt permissions and convert the legacy webhook to one 
   const database = new PGlite();
   try {
     await database.exec(platformSchema);
-    for (const file of ["schema.sql", "secure-storage-policies.sql", "payment-receipts.sql"]) await database.exec(await readSql(file));
+    for (const file of ["schema.sql", SECURE_STORAGE_SQL, "payment-receipts.sql"]) await database.exec(await readSql(file));
     // Model the transactional pg_net queue without sending HTTP or email.
     await database.exec(`
       create schema net;
@@ -49,7 +49,7 @@ test("should preserve receipt permissions and convert the legacy webhook to one 
       create trigger notify_new_order_email after insert on public.orders for each row execute function public.test_queue_email();
     `);
     await database.exec(await readSql("payment-receipt-confirmation.sql"));
-    await database.exec(await readSql("harden-orders.sql"));
+    await database.exec(await readSql(HARDEN_ORDERS_SQL));
     await database.exec(await readSql("defer-order-until-payment.sql"));
     await database.exec(await readSql("tests/defer-order-until-payment.sql"));
     await database.exec(await readSql("migrations/20261020021257_version_payment_receipts.sql"));
@@ -67,7 +67,7 @@ async function createMigratedDatabase() {
   const database = new PGlite();
   await database.exec(platformSchema);
   for (const file of [
-    "schema.sql", "secure-storage-policies.sql", "payment-receipts.sql", "payment-receipt-confirmation.sql", "harden-orders.sql",
+    "schema.sql", SECURE_STORAGE_SQL, "payment-receipts.sql", "payment-receipt-confirmation.sql", HARDEN_ORDERS_SQL,
     "defer-order-until-payment.sql", "migrations/20261020021257_version_payment_receipts.sql",
     "migrations/20261020032123_cleanup_receipts_and_validate_retries.sql",
     "migrations/20261108120000_storage_policies_use_admin_users.sql",

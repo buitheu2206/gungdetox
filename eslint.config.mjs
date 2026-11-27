@@ -5,7 +5,7 @@ import astro from "eslint-plugin-astro";
 import globals from "globals";
 
 export default defineConfig(
-  { ignores: ["dist/**", ".astro/**", ".verify/**", "node_modules/**", "supabase/functions/resend-email/email-template.ts"] },
+  { ignores: ["dist/**", ".astro/**", "node_modules/**", "supabase/functions/resend-email/email-template.ts"] },
   js.configs.recommended,
   ...ts.configs.recommended,
   ...astro.configs.recommended,

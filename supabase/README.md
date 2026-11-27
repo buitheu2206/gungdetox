@@ -8,10 +8,10 @@ Create the three approved admin accounts in Auth before the storage/receipt migr
 Run these files in order in the SQL Editor, with transaction rollback on any error:
 
 1. `schema.sql` — tables and closed write policies.
-2. `secure-storage-policies.sql` — UUID-based storage administration.
+2. `migrations/20261007070606_restrict_storage_management_to_existing_admins.sql` — UUID-based storage administration.
 3. `payment-receipts.sql` — private receipt bucket and order creation capability.
 4. `payment-receipt-confirmation.sql` — receipt confirmation. An empty new database may skip converting the old email trigger.
-5. `harden-orders.sql` — admin allowlist, protected order table, customer lookup RPC and structured delivery fields.
+5. `migrations/20261014163015_harden_orders_admin_access_and_customer_lookup.sql` — admin allowlist, protected order table, customer lookup RPC and structured delivery fields.
 6. `defer-order-until-payment.sql` — orders are only created once their payment receipt already exists in storage; the id becomes client-chosen.
 7. `flexible-order-lookup.sql` — lookup accepts a code or phone and returns an array of summaries.
 8. `migrations/20261019100129_order_lookup_newest_first.sql` — select the newest 20 matches before limiting, with stable ordering for equal timestamps.
@@ -20,6 +20,7 @@ Run these files in order in the SQL Editor, with transaction rollback on any err
 11. `migrations/20261108120000_storage_policies_use_admin_users.sql` — storage image and receipt policies follow `admin_users` through `is_admin()` instead of fixed UUIDs.
 12. `migrations/20261108120100_limit_anonymous_order_creation.sql` — trigger caps field lengths, 30 cart lines, past delivery dates and 5 orders per phone per hour.
 13. `migrations/20261108120200_admin_order_list_view.sql` — `admin_order_list` view (admin-only via RLS) for server-side admin pagination with returning-customer counts. Apply before deploying the new admin page.
+14. `migrations/20261127120000_index_order_receipt_path.sql` — index the receipt path expression the hourly receipt cleanup matches on.
 
 Deploy and schedule `cleanup-payment-receipts` using its [setup instructions](functions/cleanup-payment-receipts/README.md). The scheduler migration requires the target project URL in Vault and the deployed function; do not run it before those prerequisites.
 

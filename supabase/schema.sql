@@ -1,4 +1,4 @@
--- Bootstrap is closed by default. Follow supabase/README.md and apply harden-orders.sql before use.
+-- Bootstrap is closed by default. Follow supabase/README.md and apply the harden-orders migration (step 5) before use.
 -- GỪNG DETOX — khởi tạo database Supabase
 -- Theo tiem-gung-website-plan.md mục 8.3, 8.4, 8.5, 11.1
 -- Chạy 1 lần trong Supabase Dashboard → SQL Editor → New query → dán toàn bộ file này → Run
@@ -76,7 +76,7 @@ alter table posts enable row level security;
 alter table orders enable row level security;
 
 -- products: ai cũng xem được (để hiện trang /san-pham),
--- Bootstrap đóng quyền ghi; harden-orders.sql cấp lại quyền cho admin đã xác nhận.
+-- Bootstrap đóng quyền ghi; migration harden-orders (bước 5) cấp lại quyền cho admin đã xác nhận.
 create policy "Ai cũng xem được sản phẩm" on products for select using (true);
 create policy "Admin thêm sản phẩm" on products for insert to authenticated with check (false);
 create policy "Admin sửa sản phẩm" on products for update to authenticated using (false);
@@ -97,7 +97,7 @@ create policy "Admin xoá đơn hàng" on orders for delete to authenticated usi
 
 -- ============================================================
 -- KHO LƯU ẢNH (Storage buckets) cho trang admin upload ảnh
--- Sau khi tạo tài khoản Auth, chạy secure-storage-policies.sql để giới hạn quyền quản trị.
+-- Sau khi tạo tài khoản Auth, chạy migration restrict_storage_management (bước 2) để giới hạn quyền quản trị.
 -- ============================================================
 insert into storage.buckets (id, name, public) values ('product-images', 'product-images', true);
 insert into storage.buckets (id, name, public) values ('post-images', 'post-images', true);

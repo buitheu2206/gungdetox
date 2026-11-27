@@ -179,5 +179,4 @@ Supabase; Astro typecheck chỉ kiểm tra mã dùng chung và handler, không g
 
 Kiểm tra gallery trong trình duyệt local: chạy dev server, rồi gọi
 `(await import('/tests/gallery.browser.mjs')).runGalleryTests()` trong console.
-Fixture không gọi Supabase. Các script `.verify` là kiểm tra thủ công lịch sử, có script ghi dữ liệu;
-không chạy chúng hàng loạt hoặc dùng tài khoản production để kiểm thử.
+Fixture không gọi Supabase.

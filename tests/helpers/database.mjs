@@ -24,5 +24,9 @@ export const platformSchema = `
   insert into auth.users(email) values ('buitheu698@gmail.com'), ('chubaohong2206@gmail.com'), ('hoabachhop79@gmail.com');
 `;
 
+// Bootstrap steps that live only as migrations (see supabase/README.md "Fresh project").
+export const SECURE_STORAGE_SQL = "migrations/20261007070606_restrict_storage_management_to_existing_admins.sql";
+export const HARDEN_ORDERS_SQL = "migrations/20261014163015_harden_orders_admin_access_and_customer_lookup.sql";
+
 export const readSql = (path) => readFile(new URL(`../../supabase/${path}`, import.meta.url), "utf8");
 

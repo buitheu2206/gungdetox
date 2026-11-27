@@ -1,13 +1,13 @@
 // Integrate the real checkout helpers, SQL/RLS and email handler without external services.
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
-import { platformSchema, readSql } from "./database.mjs";
+import { HARDEN_ORDERS_SQL, platformSchema, readSql, SECURE_STORAGE_SQL } from "./database.mjs";
 
 export async function createCheckoutDatabase() {
   const database = new PGlite();
   try {
     await database.exec(platformSchema);
-    for (const file of ["schema.sql", "secure-storage-policies.sql", "payment-receipts.sql"]) {
+    for (const file of ["schema.sql", SECURE_STORAGE_SQL, "payment-receipts.sql"]) {
       await database.exec(await readSql(file));
     }
     await database.exec(`
@@ -21,7 +21,7 @@ export async function createCheckoutDatabase() {
         for each row execute function public.test_queue_email();
       create unique index on storage.objects(bucket_id, name);
     `);
-    for (const file of ["payment-receipt-confirmation.sql", "harden-orders.sql", "defer-order-until-payment.sql"]) {
+    for (const file of ["payment-receipt-confirmation.sql", HARDEN_ORDERS_SQL, "defer-order-until-payment.sql"]) {
       await database.exec(await readSql(file));
     }
     await database.exec(await readSql("migrations/20261020021257_version_payment_receipts.sql"));

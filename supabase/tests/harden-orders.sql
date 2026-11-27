@@ -1,4 +1,4 @@
--- Run only on staging after harden-orders.sql. All fixtures and changes roll back.
+-- Run only on staging after the harden-orders migration (20261014163015). All fixtures and changes roll back.
 begin;
 select set_config('audit.admin_id', (select user_id::text from public.admin_users limit 1), true);
 insert into public.products(id, slug, type, name, price_retail)
