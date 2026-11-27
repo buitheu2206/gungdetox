@@ -35,7 +35,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
       // Disable restoration before the browser restores the old scroll position.
       history.scrollRestoration = "manual";
       window.addEventListener("pageshow", () => {
-        // Run after the browser applies a destination URL's fragment scroll.
+        // Section links such as /san-pham#combo must land on their section.
+        if (location.hash) return;
         requestAnimationFrame(() => {
           window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         });

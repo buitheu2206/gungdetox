@@ -53,6 +53,11 @@ body {
   padding: 0;
 }
 
+/* Section links (#combo) stop below the sticky header instead of under it. */
+html {
+  scroll-padding-top: 6rem;
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-text);
