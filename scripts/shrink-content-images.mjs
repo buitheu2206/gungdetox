@@ -3,7 +3,7 @@
 // Run with --apply only while nobody is editing products or posts in the admin.
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
-import { CONTENT_IMAGE_BUCKETS } from "../src/lib/content-images.ts";
+import { CONTENT_IMAGE_BUCKETS, IMAGE_CACHE_SECONDS } from "../src/lib/content-images.ts";
 import { loadAllRows } from "../src/lib/load-rows.ts";
 
 // Same limits as the admin upload in src/lib/content-images.ts.
@@ -24,7 +24,7 @@ async function shrink(url) {
 async function uploadWebp(storage, url, webp) {
   const name = decodeURIComponent(url.split("/").pop()).replace(/^[0-9a-f-]{36}-/, "").replace(/\.[^.]+$/, "");
   const path = `${crypto.randomUUID()}-${name}.webp`;
-  const { error } = await storage.upload(path, webp, { contentType: "image/webp" });
+  const { error } = await storage.upload(path, webp, { contentType: "image/webp", cacheControl: IMAGE_CACHE_SECONDS });
   if (error) throw new Error(`Cannot upload ${path}: ${error.message}`);
   return storage.getPublicUrl(path).data.publicUrl;
 }

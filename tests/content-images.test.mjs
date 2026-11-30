@@ -5,6 +5,7 @@ import { uploadContentImages } from "../src/lib/content-images.ts";
 
 function createStorageClient(failAt = 0, acceptFailedUpload = false) {
   const requests = [];
+  const cacheControls = [];
   const savedPaths = new Set();
   const client = createClient("https://test.supabase.co", "test-key", {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -18,6 +19,7 @@ function createStorageClient(failAt = 0, acceptFailedUpload = false) {
           });
         }
         requests.push(new URL(url));
+        cacheControls.push(init.body.get("cacheControl"));
         const failed = requests.length === failAt;
         if (!failed || acceptFailedUpload) savedPaths.add(path);
         return new Response(JSON.stringify(failed
@@ -29,7 +31,7 @@ function createStorageClient(failAt = 0, acceptFailedUpload = false) {
       },
     },
   });
-  return { client, requests };
+  return { client, requests, cacheControls };
 }
 
 const file = (name) => new File(["image"], name, { type: "image/png" });
@@ -53,6 +55,14 @@ for (const [table, bucket] of [["products", "product-images"], ["posts", "post-i
     assert.match(result.galleryUrls[2], /-two.png$/);
   });
 }
+
+test("should upload images with a one-year cache so browsers and the CDN do not re-download them", async () => {
+  const { client, cacheControls } = createStorageClient();
+  await uploadContentImages(client, "products", {
+    uploadedFiles: new Map(), currentUrl: null, mainFile: file("cover.png"), galleryFiles: [file("one.png")], galleryUrls: [],
+  });
+  assert.deepEqual(cacheControls, ["31536000", "31536000"]);
+});
 
 test("should retain the saved cover without making requests when no files are selected", async () => {
   const { client, requests } = createStorageClient();

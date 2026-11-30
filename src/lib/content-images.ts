@@ -7,6 +7,9 @@ const uploadPaths = new WeakMap<File, string>();
 const MAX_IMAGE_EDGE = 1600;
 const WEBP_QUALITY = 0.8;
 const PASSTHROUGH_TYPES = new Set(["image/gif", "image/svg+xml"]);
+// Every upload gets a fresh UUID path and is never overwritten, so browsers and the CDN may keep it for a year
+// (Supabase's default is 1 hour, which re-downloads every image and bills the egress again).
+export const IMAGE_CACHE_SECONDS = "31536000";
 
 // Keeps the original when the browser cannot encode WebP or re-encoding would not make the file smaller.
 async function shrinkImage(file: File): Promise<File> {
@@ -37,7 +40,7 @@ async function uploadImage(client: SupabaseClient, bucket: string, file: File, l
     const upload = await shrinkImage(file);
     const path = uploadPaths.get(file) ?? `${crypto.randomUUID()}-${upload.name}`;
     uploadPaths.set(file, path);
-    const { error } = await storage.upload(path, upload, { contentType: upload.type });
+    const { error } = await storage.upload(path, upload, { contentType: upload.type, cacheControl: IMAGE_CACHE_SECONDS });
     if (error) {
       // A response can be lost after storage accepted the file. Reuse the same path on retry.
       const { data: existing, error: checkError } = await storage.info(path);
